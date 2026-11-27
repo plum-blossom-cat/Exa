@@ -26,6 +26,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.kyant.shapes.RoundedRectangle
+import com.kyant.shapes.UnevenRoundedRectangle
 import kotlinx.coroutines.launch
 
 @Composable
@@ -74,7 +76,7 @@ fun AdaptiveSheet(
                         .safeDrawingPadding()
                         .padding(vertical = 16.dp)
                         .then(modifier),
-                    shape = MaterialTheme.shapes.extraLarge,
+                    shape = DialogShape,
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     content = {
                         BackHandler(
@@ -100,6 +102,7 @@ fun AdaptiveSheet(
             ),
             sheetMaxWidth = 460.dp,
             sheetGesturesEnabled = enableImplicitDismiss,
+            shape = BottomSheetShape,
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             dragHandle = null,
             properties = ModalBottomSheetProperties(
@@ -120,3 +123,6 @@ private val dialogProperties = DialogProperties(
 )
 
 private val sheetAnimationSpec = tween<Float>(durationMillis = 350)
+
+private val DialogShape = RoundedRectangle(28.dp)
+private val BottomSheetShape = UnevenRoundedRectangle(topStart = 28.dp, topEnd = 28.dp)
