@@ -27,6 +27,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import mihon.presentation.glass.LocalGlassBackdrop
 
 private val NoFloatingBottomBar: () -> Dp = { 0.dp }
 
@@ -56,10 +59,15 @@ fun Scaffold(
     val density = LocalDensity.current
     val floatingBottomBarHeight = LocalFloatingBottomBarHeight.current
     val liftAboveFloatingBar = Modifier.offset { IntOffset(0, -floatingBottomBarHeight().roundToPx()) }
+    val backdrop = rememberLayerBackdrop()
 
     androidx.compose.material3.Scaffold(
         modifier = modifier.nestedScroll(topBarScrollBehavior.nestedScrollConnection),
-        topBar = { topBar(topBarScrollBehavior) },
+        topBar = {
+            CompositionLocalProvider(LocalGlassBackdrop provides backdrop) {
+                topBar(topBarScrollBehavior)
+            }
+        },
         bottomBar = bottomBar,
         snackbarHost = {
             Box(liftAboveFloatingBar) {
@@ -86,8 +94,10 @@ fun Scaffold(
                 fab + floatingBottomBarHeight()
             }
         }
-        CompositionLocalProvider(LocalFloatingBottomBarHeight provides NoFloatingBottomBar) {
-            content(paddingValues)
+        Box(Modifier.layerBackdrop(backdrop)) {
+            CompositionLocalProvider(LocalFloatingBottomBarHeight provides NoFloatingBottomBar) {
+                content(paddingValues)
+            }
         }
     }
 }
