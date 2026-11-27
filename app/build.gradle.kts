@@ -201,6 +201,11 @@ baselineProfile {
     mergeIntoMain = true
 }
 
+aboutLibraries {
+    // Declares libraries built into the app from source, which dependency scanning can't see
+    collect.configPath = file("config")
+}
+
 dependencies {
     baselineProfile(projects.baselineProfile)
 

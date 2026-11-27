@@ -1,0 +1,16 @@
+{
+  "uniqueId": "io.github.kyant0:backdrop",
+  "artifactVersion": "2.0.1",
+  "name": "Backdrop",
+  "description": "Liquid glass effects for Compose, built into presentation-glass from source.",
+  "website": "https://github.com/Kyant0/AndroidLiquidGlass",
+  "developers": [
+    {
+      "name": "Kyant",
+      "organisationUrl": "https://github.com/Kyant0"
+    }
+  ],
+  "licenses": [
+    "Apache-2.0"
+  ]
+}

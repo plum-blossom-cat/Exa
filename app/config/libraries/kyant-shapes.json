@@ -1,0 +1,16 @@
+{
+  "uniqueId": "io.github.kyant0:shapes",
+  "artifactVersion": "1.2.1",
+  "name": "Shapes",
+  "description": "Continuous-curvature rounded shapes for Compose, built into presentation-glass from source.",
+  "website": "https://github.com/Kyant0/Shapes",
+  "developers": [
+    {
+      "name": "Kyant",
+      "organisationUrl": "https://github.com/Kyant0"
+    }
+  ],
+  "licenses": [
+    "Apache-2.0"
+  ]
+}
