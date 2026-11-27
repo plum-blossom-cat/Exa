@@ -1,39 +1,68 @@
 package eu.kanade.tachiyomi.ui.home
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
-import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastForEach
 import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEffect
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import eu.kanade.presentation.util.rememberAnimatedVectorPainter
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.browse.BrowseShowExtensionsEvent
@@ -56,9 +85,10 @@ import mihon.core.navigation.predictiveBackPop
 import mihon.core.navigation.rememberNavigator
 import mihon.core.navigation.rememberPredictiveBackNavEntryDecorator
 import mihon.presentation.core.util.isTabletUi
-import soup.compose.material.motion.animation.materialFadeThroughIn
-import soup.compose.material.motion.animation.materialFadeThroughOut
+import mihon.presentation.glass.LiquidBottomTab
+import mihon.presentation.glass.LiquidBottomTabs
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.material.LocalFloatingBottomBarHeight
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -140,71 +170,29 @@ fun HomeScreen() {
     val navigator = LocalNavigator.current
     val resultEventBus = LocalResultEventBus.current
     val tabletUi = isTabletUi()
-    val navigationSuiteType = if (tabletUi) {
-        NavigationSuiteType.NavigationRail
-    } else {
-        NavigationSuiteType.NavigationBar
-    }
-    val navigationSuiteState = rememberNavigationSuiteScaffoldState()
-    LaunchedEffect(navigationSuiteState, tabletUi) {
-        if (tabletUi) navigationSuiteState.show()
-    }
+    var bottomNavVisible by remember { mutableStateOf(true) }
+    ResultEffect<ShowBottomNavEvent> { bottomNavVisible = it.visible }
 
-    ResultEffect<ShowBottomNavEvent> {
-        if (tabletUi || it.visible) {
-            navigationSuiteState.show()
-        } else {
-            navigationSuiteState.hide()
-        }
-    }
-
-    NavigationSuiteScaffold(
-        navigationSuiteType = navigationSuiteType,
-        state = navigationSuiteState,
-        navigationSuiteColors = NavigationSuiteDefaults.colors(
-            navigationRailContainerColor = MaterialTheme.colorScheme
-                .surfaceColorAtElevation(3.dp),
-        ),
-        navigationItemVerticalArrangement = Arrangement.Center,
-        navigationItems = {
-            TABS.fastForEach { NavigationSuiteItem(it, tabNavigator, navigationSuiteType) }
-        },
-    ) {
-        val tabStateHolder = rememberSaveableStateHolder()
-        NavigatorDisplay(
-            navigator = tabNavigator,
-            entryDecorators = listOf(
-                remember(tabStateHolder) {
-                    NavEntryDecorator { entry ->
-                        tabStateHolder.SaveableStateProvider(entry.contentKey) { entry.Content() }
-                    }
-                },
-                rememberPredictiveBackNavEntryDecorator(tabNavigator),
+    val tabStateHolder = rememberSaveableStateHolder()
+    val tabContent = @Composable { TabContent(tabNavigator, tabStateHolder) }
+    if (tabletUi) {
+        NavigationSuiteScaffold(
+            navigationSuiteType = NavigationSuiteType.NavigationRail,
+            navigationSuiteColors = NavigationSuiteDefaults.colors(
+                navigationRailContainerColor = MaterialTheme.colorScheme
+                    .surfaceColorAtElevation(3.dp),
             ),
-            transitionSpec = { spec },
-            popTransitionSpec = { spec },
-            predictivePopTransitionSpec = { predictiveBackPop() },
-            entryProvider = entryProvider {
-                entry<TopLevelRoute.Library> {
-                    LibraryTab()
-                }
-
-                entry<TopLevelRoute.Updates> {
-                    UpdatesTab()
-                }
-
-                entry<TopLevelRoute.History> {
-                    HistoryTab()
-                }
-
-                entry<TopLevelRoute.Browse> {
-                    BrowseTab()
-                }
-
-                entry<TopLevelRoute.More> {
-                    MoreTab()
-                }
+            navigationItemVerticalArrangement = Arrangement.Center,
+            navigationItems = {
+                TABS.fastForEach { NavigationSuiteItem(it, tabNavigator, NavigationSuiteType.NavigationRail) }
             },
+            content = tabContent,
+        )
+    } else {
+        GlassTabScaffold(
+            tabNavigator = tabNavigator,
+            tabBarVisible = bottomNavVisible,
+            content = tabContent,
         )
     }
 
@@ -229,6 +217,150 @@ fun HomeScreen() {
         }
         if (it is TabEvent.More && it.toDownloads) {
             navigator.push(DownloadQueueRoute)
+        }
+    }
+}
+
+@Composable
+private fun TabContent(
+    tabNavigator: Navigator,
+    tabStateHolder: SaveableStateHolder,
+) {
+    NavigatorDisplay(
+        navigator = tabNavigator,
+        entryDecorators = listOf(
+            remember(tabStateHolder) {
+                NavEntryDecorator { entry ->
+                    tabStateHolder.SaveableStateProvider(entry.contentKey) { entry.Content() }
+                }
+            },
+            rememberPredictiveBackNavEntryDecorator(tabNavigator),
+        ),
+        transitionSpec = { tabTransition },
+        popTransitionSpec = { tabTransition },
+        predictivePopTransitionSpec = { predictiveBackPop() },
+        entryProvider = entryProvider {
+            entry<TopLevelRoute.Library> {
+                LibraryTab()
+            }
+
+            entry<TopLevelRoute.Updates> {
+                UpdatesTab()
+            }
+
+            entry<TopLevelRoute.History> {
+                HistoryTab()
+            }
+
+            entry<TopLevelRoute.Browse> {
+                BrowseTab()
+            }
+
+            entry<TopLevelRoute.More> {
+                MoreTab()
+            }
+        },
+    )
+}
+
+/**
+ * Lays the tabs out edge to edge under a floating liquid glass tab bar, which refracts whatever
+ * scrolls beneath it and sinks away while a screen asks for the bottom of the window.
+ */
+@Composable
+private fun GlassTabScaffold(
+    tabNavigator: Navigator,
+    tabBarVisible: Boolean,
+    content: @Composable () -> Unit,
+) {
+    val resultEventBus = LocalResultEventBus.current
+    val backdrop = rememberLayerBackdrop()
+    val visibilityState = animateFloatAsState(
+        targetValue = if (tabBarVisible) 1f else 0f,
+        animationSpec = spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow),
+        label = "tabBarVisibility",
+    )
+    val visibility by visibilityState
+    val floatingBarHeight = remember(visibilityState) {
+        { (GlassTabBarHeight + GlassTabBarGap) * visibilityState.value.coerceIn(0f, 1f) }
+    }
+    val barShown by remember(visibilityState) { derivedStateOf { visibilityState.value > 0.01f } }
+
+    Box(Modifier.fillMaxSize()) {
+        CompositionLocalProvider(
+            LocalFloatingBottomBarHeight provides floatingBarHeight,
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .layerBackdrop(backdrop),
+            ) {
+                content()
+            }
+        }
+
+        if (tabBarVisible || barShown) {
+            val colorScheme = MaterialTheme.colorScheme
+            val isDark = colorScheme.surface.luminance() < 0.5f
+            CompositionLocalProvider(LocalContentColor provides colorScheme.onSurface) {
+                LiquidBottomTabs(
+                    selectedTabIndex = { TABS.indexOf(tabNavigator.current).coerceAtLeast(0) },
+                    onTabSelected = { tabNavigator.replaceAll(TABS[it]) },
+                    backdrop = backdrop,
+                    tabsCount = TABS.size,
+                    containerColor = if (isDark) {
+                        Color(0xFF121212).copy(alpha = 0.4f)
+                    } else {
+                        Color(0xFFFAFAFA).copy(alpha = 0.4f)
+                    },
+                    accentColor = colorScheme.primary,
+                    indicatorColor = colorScheme.onSurface.copy(alpha = 0.1f),
+                    height = GlassTabBarHeight,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .windowInsetsPadding(
+                            WindowInsets.navigationBars.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal),
+                        )
+                        .padding(start = 20.dp, end = 20.dp, bottom = GlassTabBarGap)
+                        .graphicsLayer {
+                            translationY = (1f - visibility) * (size.height + GlassTabBarGap.toPx() * 4)
+                            alpha = visibility.coerceIn(0f, 1f)
+                        },
+                ) {
+                    TABS.fastForEach { tab ->
+                        val selected = tabNavigator.current == tab
+                        val options = tab.options(selected)
+                        LiquidBottomTab(
+                            selected = selected,
+                            onClick = {
+                                if (!selected) {
+                                    tabNavigator.replaceAll(tab)
+                                } else {
+                                    resultEventBus.sendResult(resultKey = tab.reselectEventKey, result = Unit)
+                                }
+                            },
+                        ) {
+                            val badge = tabBadge(tab)
+                            BadgedBox(badge = { badge?.invoke() }) {
+                                Icon(
+                                    painter = options.icon,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(24.dp),
+                                )
+                            }
+                            Text(
+                                text = options.title,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                ),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -334,9 +466,6 @@ sealed interface TabEvent {
     data class More(val toDownloads: Boolean) : TabEvent
 }
 
-@Suppress("ConstPropertyName")
-private const val TabFadeDuration = 200
-
 data class ShowBottomNavEvent(val visible: Boolean)
 
 data class TabOptions(
@@ -344,10 +473,14 @@ data class TabOptions(
     val icon: Painter,
 )
 
-private val spec = materialFadeThroughIn(
-    initialScale = 1f,
-    durationMillis = TabFadeDuration,
-) togetherWith materialFadeThroughOut(durationMillis = TabFadeDuration)
+private val GlassTabBarHeight = 64.dp
+private val GlassTabBarGap = 12.dp
+
+// Tabs swap in place like iOS: a quick cross-fade with the incoming tab settling from a hair smaller.
+private val tabTransition = (
+    fadeIn(tween(durationMillis = 220, delayMillis = 40)) +
+        scaleIn(spring(dampingRatio = 0.9f, stiffness = Spring.StiffnessMediumLow), initialScale = 0.97f)
+    ) togetherWith fadeOut(tween(durationMillis = 120))
 
 private val TABS: List<TopLevelRoute> = listOf(
     TopLevelRoute.Library,
