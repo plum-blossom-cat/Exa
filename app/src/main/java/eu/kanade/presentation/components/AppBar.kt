@@ -59,6 +59,8 @@ import mihon.icons.materialsymbols.automirroredrounded.ArrowBack
 import mihon.icons.materialsymbols.rounded.Close
 import mihon.icons.materialsymbols.rounded.MoreVert
 import mihon.icons.materialsymbols.rounded.Search
+import mihon.presentation.glass.LocalGlassBackdrop
+import mihon.presentation.glass.glassChrome
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.clearFocusOnSoftKeyboardHide
@@ -133,8 +135,14 @@ fun AppBar(
 
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
+    val containerColor = backgroundColor ?: MaterialTheme.colorScheme.surfaceColorAtElevation(
+        elevation = if (isActionMode) 3.dp else 0.dp,
+    )
+    val glassBackdrop = LocalGlassBackdrop.current.takeIf { backgroundColor == null }
     Column(
-        modifier = modifier,
+        modifier = modifier.then(
+            if (glassBackdrop != null) Modifier.glassChrome(glassBackdrop, containerColor) else Modifier,
+        ),
     ) {
         TopAppBar(
             navigationIcon = {
@@ -155,11 +163,14 @@ fun AppBar(
             },
             title = titleContent,
             actions = actions,
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = backgroundColor ?: MaterialTheme.colorScheme.surfaceColorAtElevation(
-                    elevation = if (isActionMode) 3.dp else 0.dp,
-                ),
-            ),
+            colors = if (glassBackdrop != null) {
+                TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent,
+                    scrolledContainerColor = Color.Transparent,
+                )
+            } else {
+                TopAppBarDefaults.topAppBarColors(containerColor = containerColor)
+            },
             scrollBehavior = scrollBehavior,
         )
     }
