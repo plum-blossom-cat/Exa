@@ -1,89 +1,86 @@
 package eu.kanade.presentation.more.stats.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.kyant.shapes.Capsule
 import tachiyomi.presentation.core.components.material.padding
 
+/** Large number with a tinted icon, for the headline figures. */
 @Composable
-fun RowScope.StatsOverviewItem(
+fun StatsTile(
     title: String,
     subtitle: String,
     icon: ImageVector,
-) {
-    BaseStatsItem(
-        title = title,
-        titleStyle = MaterialTheme.typography.titleLarge,
-        subtitle = subtitle,
-        subtitleStyle = MaterialTheme.typography.bodyMedium,
-        icon = icon,
-    )
-}
-
-@Composable
-fun RowScope.StatsItem(
-    title: String,
-    subtitle: String,
-) {
-    BaseStatsItem(
-        title = title,
-        titleStyle = MaterialTheme.typography.bodyMedium,
-        subtitle = subtitle,
-        subtitleStyle = MaterialTheme.typography.labelSmall,
-    )
-}
-
-@Composable
-private fun RowScope.BaseStatsItem(
-    title: String,
-    titleStyle: TextStyle,
-    subtitle: String,
-    subtitleStyle: TextStyle,
-    icon: ImageVector? = null,
+    modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = Modifier
-            .weight(1f)
-            .fillMaxHeight(),
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+            .clip(MaterialTheme.shapes.extraLarge)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(MaterialTheme.padding.medium),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier
+                .padding(bottom = 12.dp)
+                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f), Capsule())
+                .padding(10.dp)
+                .size(20.dp),
+            tint = MaterialTheme.colorScheme.primary,
+        )
         Text(
             text = title,
-            style = titleStyle
-                .copy(fontWeight = FontWeight.Bold),
-            textAlign = TextAlign.Center,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.headlineSmall,
         )
         Text(
             text = subtitle,
-            style = subtitleStyle
-                .copy(
-                    color = MaterialTheme.colorScheme.onSurface
-                        .copy(alpha = SECONDARY_ALPHA),
-                ),
-            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyMedium,
         )
-        if (icon != null) {
-            Spacer(modifier = Modifier.weight(1f))
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-            )
-        }
+    }
+}
+
+@Composable
+fun StatsRow(label: String, value: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .padding(horizontal = MaterialTheme.padding.medium, vertical = MaterialTheme.padding.small),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        Text(
+            text = value,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.bodyLarge,
+        )
     }
 }
