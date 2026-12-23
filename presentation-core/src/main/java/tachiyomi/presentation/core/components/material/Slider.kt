@@ -1,7 +1,12 @@
 package tachiyomi.presentation.core.components.material
 
 import androidx.annotation.IntRange
+import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SliderDefaults
@@ -11,6 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
 @Composable
@@ -25,14 +33,10 @@ fun Slider(
     colors: SliderColors = SliderDefaults.colors(),
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     thumb: @Composable (SliderState) -> Unit = {
-        SliderDefaults.Thumb(
-            interactionSource = interactionSource,
-            colors = colors,
-            enabled = enabled,
-        )
+        SliderThumb()
     },
     track: @Composable (SliderState) -> Unit = { sliderState ->
-        SliderDefaults.Track(colors = colors, enabled = enabled, sliderState = sliderState)
+        SliderTrack(sliderState = sliderState, colors = colors, enabled = enabled)
     },
 ) {
     val state = key(steps, valueRange) {
@@ -53,5 +57,36 @@ fun Slider(
         interactionSource = interactionSource,
         thumb = thumb,
         track = track,
+    )
+}
+
+/** White capsule, as wide as a finger leaves visible around it. */
+@Composable
+fun SliderThumb(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .size(width = 34.dp, height = 24.dp)
+            .shadow(elevation = 3.dp, shape = CircleShape)
+            .background(Color.White, CircleShape),
+    )
+}
+
+/** Slim unbroken track without step marks. */
+@Composable
+fun SliderTrack(
+    sliderState: SliderState,
+    modifier: Modifier = Modifier,
+    colors: SliderColors = SliderDefaults.colors(),
+    enabled: Boolean = true,
+) {
+    SliderDefaults.Track(
+        sliderState = sliderState,
+        modifier = modifier.height(6.dp),
+        colors = colors,
+        enabled = enabled,
+        drawStopIndicator = null,
+        drawTick = { _, _ -> },
+        thumbTrackGapSize = 0.dp,
+        trackInsideCornerSize = 0.dp,
     )
 }

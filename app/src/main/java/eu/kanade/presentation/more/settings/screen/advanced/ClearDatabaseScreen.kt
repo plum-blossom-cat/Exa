@@ -11,7 +11,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -51,6 +50,7 @@ import mihon.core.navigation.LocalNavigator
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.FlipToBack
 import mihon.icons.materialsymbols.rounded.SelectAll
+import mihon.presentation.core.glass.GlassSwitch
 import tachiyomi.domain.history.repository.HistoryRepository
 import tachiyomi.domain.manga.repository.MangaRepository
 import tachiyomi.domain.source.interactor.GetSourcesWithNonLibraryManga
@@ -97,7 +97,7 @@ fun ClearDatabaseScreen() {
                                     text = stringResource(MR.strings.clear_db_exclude_read),
                                     modifier = Modifier.weight(1f),
                                 )
-                                Switch(
+                                GlassSwitch(
                                     checked = keepReadManga,
                                     onCheckedChange = { keepReadManga = it },
                                 )
