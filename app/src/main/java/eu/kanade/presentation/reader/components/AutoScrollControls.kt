@@ -1,13 +1,10 @@
 package eu.kanade.presentation.reader.components
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -17,6 +14,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Add
 import mihon.icons.materialsymbols.rounded.Remove
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
+import mihon.presentation.core.glass.GlassDefaults
 import mihon.presentation.core.util.isTabletUi
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
@@ -33,9 +31,7 @@ fun AutoScrollControls(
 ) {
     // Match with the chapter navigator
     val horizontalPadding = if (isTabletUi()) 24.dp else 8.dp
-    val backgroundColor = MaterialTheme.colorScheme
-        .surfaceColorAtElevation(3.dp)
-        .copy(alpha = if (isSystemInDarkTheme()) 0.9f else 0.95f)
+    val backgroundColor = GlassDefaults.color.copy(alpha = 0.95f)
     val buttonColor = IconButtonDefaults.filledIconButtonColors(containerColor = backgroundColor)
 
     Column(modifier = modifier.padding(horizontal = horizontalPadding)) {

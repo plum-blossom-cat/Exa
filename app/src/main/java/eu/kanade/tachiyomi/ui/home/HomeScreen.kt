@@ -44,9 +44,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
@@ -84,9 +82,11 @@ import mihon.core.navigation.NavigatorDisplay
 import mihon.core.navigation.predictiveBackPop
 import mihon.core.navigation.rememberNavigator
 import mihon.core.navigation.rememberPredictiveBackNavEntryDecorator
+import mihon.presentation.core.glass.GlassDefaults
 import mihon.presentation.core.util.isTabletUi
 import mihon.presentation.glass.LiquidBottomTab
 import mihon.presentation.glass.LiquidBottomTabs
+import mihon.presentation.glass.LocalGlassStyle
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.LocalFloatingBottomBarHeight
 import tachiyomi.presentation.core.i18n.pluralStringResource
@@ -301,18 +301,13 @@ private fun GlassTabScaffold(
 
         if (tabBarVisible || barShown) {
             val colorScheme = MaterialTheme.colorScheme
-            val isDark = colorScheme.surface.luminance() < 0.5f
             CompositionLocalProvider(LocalContentColor provides colorScheme.onSurface) {
                 LiquidBottomTabs(
                     selectedTabIndex = { TABS.indexOf(tabNavigator.current).coerceAtLeast(0) },
                     onTabSelected = { tabNavigator.replaceAll(TABS[it]) },
                     backdrop = backdrop,
                     tabsCount = TABS.size,
-                    containerColor = if (isDark) {
-                        Color(0xFF121212).copy(alpha = 0.4f)
-                    } else {
-                        Color(0xFFFAFAFA).copy(alpha = 0.4f)
-                    },
+                    containerColor = GlassDefaults.color.copy(alpha = LocalGlassStyle.current.surfaceOpacity),
                     accentColor = colorScheme.primary,
                     indicatorColor = colorScheme.onSurface.copy(alpha = 0.1f),
                     height = GlassTabBarHeight,

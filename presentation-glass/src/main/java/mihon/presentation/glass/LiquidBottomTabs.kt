@@ -55,9 +55,7 @@ import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberCombinedBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.backdrop.drawBackdrop
-import com.kyant.backdrop.effects.blur
 import com.kyant.backdrop.effects.lens
-import com.kyant.backdrop.effects.vibrancy
 import com.kyant.backdrop.highlight.Highlight
 import com.kyant.backdrop.shadow.InnerShadow
 import com.kyant.backdrop.shadow.Shadow
@@ -89,6 +87,8 @@ fun LiquidBottomTabs(
     content: @Composable RowScope.() -> Unit,
 ) {
     val innerHeight = height * 0.875f
+    val style = LocalGlassStyle.current
+    val lensSize = height * 0.375f
     val tabsBackdrop = rememberLayerBackdrop()
     val currentOnTabSelected by rememberUpdatedState(onTabSelected)
 
@@ -169,11 +169,7 @@ fun LiquidBottomTabs(
                 .drawBackdrop(
                     backdrop = backdrop,
                     shape = { Capsule() },
-                    effects = {
-                        vibrancy()
-                        blur(8.dp.toPx())
-                        lens(24.dp.toPx(), 24.dp.toPx())
-                    },
+                    effects = { glassEffects(style, lensSize) },
                     layerBlock = {
                         val scale = lerp(1f, 1f + 16.dp.toPx() / size.width, dampedDragAnimation.pressProgress)
                         scaleX = scale
@@ -202,10 +198,7 @@ fun LiquidBottomTabs(
                         backdrop = backdrop,
                         shape = { Capsule() },
                         effects = {
-                            val progress = dampedDragAnimation.pressProgress
-                            vibrancy()
-                            blur(8.dp.toPx())
-                            lens(24.dp.toPx() * progress, 24.dp.toPx() * progress)
+                            glassEffects(style, lensSize * dampedDragAnimation.pressProgress)
                         },
                         highlight = { Highlight.Default.copy(alpha = dampedDragAnimation.pressProgress) },
                         onDrawSurface = { drawRect(containerColor) },

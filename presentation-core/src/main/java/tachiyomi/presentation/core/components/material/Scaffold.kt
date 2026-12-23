@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -59,7 +60,13 @@ fun Scaffold(
     val density = LocalDensity.current
     val floatingBottomBarHeight = LocalFloatingBottomBarHeight.current
     val liftAboveFloatingBar = Modifier.offset { IntOffset(0, -floatingBottomBarHeight().roundToPx()) }
-    val backdrop = rememberLayerBackdrop()
+    val recordContent = remember<ContentDrawScope.() -> Unit>(containerColor) {
+        {
+            drawRect(containerColor)
+            drawContent()
+        }
+    }
+    val backdrop = rememberLayerBackdrop(onDraw = recordContent)
 
     androidx.compose.material3.Scaffold(
         modifier = modifier.nestedScroll(topBarScrollBehavior.nestedScrollConnection),
@@ -68,7 +75,11 @@ fun Scaffold(
                 topBar(topBarScrollBehavior)
             }
         },
-        bottomBar = bottomBar,
+        bottomBar = {
+            CompositionLocalProvider(LocalGlassBackdrop provides backdrop) {
+                bottomBar()
+            }
+        },
         snackbarHost = {
             Box(liftAboveFloatingBar) {
                 snackbarHost()
@@ -80,7 +91,9 @@ fun Scaffold(
                     .then(liftAboveFloatingBar)
                     .onSizeChanged { fabHeight = it.height },
             ) {
-                floatingActionButton()
+                CompositionLocalProvider(LocalGlassBackdrop provides backdrop) {
+                    floatingActionButton()
+                }
             }
         },
         floatingActionButtonPosition = floatingActionButtonPosition,

@@ -1,21 +1,14 @@
 package eu.kanade.tachiyomi.ui.browse.source.browse
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -24,10 +17,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.result.ResultEffect
 import dev.zacsweers.metrox.viewmodel.assistedMetroViewModel
 import eu.kanade.presentation.browse.BrowseSourceContent
@@ -51,6 +44,7 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.FilterList
 import mihon.icons.materialsymbols.rounded.Verified
 import mihon.icons.materialsymbols.roundedfilled.Favorite
+import mihon.presentation.core.glass.GlassChip
 import mihon.presentation.core.util.collectAsLazyPagingItems
 import tachiyomi.core.common.Constants
 import tachiyomi.domain.source.model.StubSource
@@ -118,11 +112,7 @@ fun BrowseSourceScreen(
 
     Scaffold(
         topBar = {
-            Column(
-                modifier = Modifier
-                    .background(MaterialTheme.colorScheme.surface)
-                    .pointerInput(Unit) {},
-            ) {
+            Column {
                 BrowseSourceToolbar(
                     searchQuery = state.toolbarQuery,
                     onSearchQueryChange = viewModel::setToolbarQuery,
@@ -139,67 +129,38 @@ fun BrowseSourceScreen(
                 Row(
                     modifier = Modifier
                         .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = MaterialTheme.padding.small),
+                        .padding(horizontal = MaterialTheme.padding.medium, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
                 ) {
-                    FilterChip(
+                    GlassChip(
                         selected = state.listing == Listing.Popular,
                         onClick = {
                             viewModel.resetFilters()
                             viewModel.setListing(Listing.Popular)
                         },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = MaterialSymbols.RoundedFilled.Favorite,
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .size(FilterChipDefaults.IconSize),
-                            )
-                        },
-                        label = {
-                            Text(text = stringResource(MR.strings.popular))
-                        },
+                        text = stringResource(MR.strings.popular),
+                        icon = MaterialSymbols.RoundedFilled.Favorite,
                     )
                     if (source.supportsLatest) {
-                        FilterChip(
+                        GlassChip(
                             selected = state.listing == Listing.Latest,
                             onClick = {
                                 viewModel.resetFilters()
                                 viewModel.setListing(Listing.Latest)
                             },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = MaterialSymbols.Rounded.Verified,
-                                    contentDescription = null,
-                                    modifier = Modifier
-                                        .size(FilterChipDefaults.IconSize),
-                                )
-                            },
-                            label = {
-                                Text(text = stringResource(MR.strings.latest))
-                            },
+                            text = stringResource(MR.strings.latest),
+                            icon = MaterialSymbols.Rounded.Verified,
                         )
                     }
                     if (state.filters.isNotEmpty()) {
-                        FilterChip(
+                        GlassChip(
                             selected = state.listing is Listing.Search,
                             onClick = viewModel::openFilterSheet,
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = MaterialSymbols.Rounded.FilterList,
-                                    contentDescription = null,
-                                    modifier = Modifier
-                                        .size(FilterChipDefaults.IconSize),
-                                )
-                            },
-                            label = {
-                                Text(text = stringResource(MR.strings.action_filter))
-                            },
+                            text = stringResource(MR.strings.action_filter),
+                            icon = MaterialSymbols.Rounded.FilterList,
                         )
                     }
                 }
-
-                HorizontalDivider()
             }
         },
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },

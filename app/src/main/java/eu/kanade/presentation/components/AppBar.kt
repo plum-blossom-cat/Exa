@@ -2,9 +2,13 @@ package eu.kanade.presentation.components
 
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -15,8 +19,10 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TooltipAnchorPosition
@@ -26,7 +32,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.rememberTooltipState
-import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -48,19 +53,25 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.kyant.shapes.Capsule
 import kotlinx.coroutines.flow.drop
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.ArrowBack
 import mihon.icons.materialsymbols.rounded.Close
 import mihon.icons.materialsymbols.rounded.MoreVert
 import mihon.icons.materialsymbols.rounded.Search
-import mihon.presentation.glass.LocalGlassBackdrop
-import mihon.presentation.glass.glassChrome
+import mihon.presentation.core.glass.GlassCapsule
+import mihon.presentation.core.glass.GlassControlHeight
+import mihon.presentation.core.glass.GlassDefaults
+import mihon.presentation.core.glass.GlassIconButton
+import mihon.presentation.glass.glassEdgeFade
+import mihon.presentation.glass.glassSurface
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.clearFocusOnSoftKeyboardHide
@@ -73,7 +84,8 @@ fun AppBar(
     title: String?,
 
     modifier: Modifier = Modifier,
-    backgroundColor: Color? = null,
+    // How far the blur behind the bar shows, for screens that start with artwork under it
+    edgeFadeAlpha: () -> Float = { 1f },
     // Text
     subtitle: String? = null,
     // Up button
@@ -94,7 +106,7 @@ fun AppBar(
 
     AppBar(
         modifier = modifier,
-        backgroundColor = backgroundColor,
+        edgeFadeAlpha = edgeFadeAlpha,
         titleContent = {
             if (isActionMode) {
                 AppBarTitle(actionModeCounter.toString())
@@ -123,7 +135,7 @@ fun AppBar(
     titleContent: @Composable () -> Unit,
 
     modifier: Modifier = Modifier,
-    backgroundColor: Color? = null,
+    edgeFadeAlpha: () -> Float = { 1f },
     // Up button
     navigateUp: (() -> Unit)? = null,
     navigationIcon: ImageVector? = null,
@@ -135,19 +147,20 @@ fun AppBar(
 
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
-    val containerColor = backgroundColor ?: MaterialTheme.colorScheme.surfaceColorAtElevation(
-        elevation = if (isActionMode) 3.dp else 0.dp,
-    )
-    val glassBackdrop = LocalGlassBackdrop.current.takeIf { backgroundColor == null }
-    Column(
-        modifier = modifier.then(
-            if (glassBackdrop != null) Modifier.glassChrome(glassBackdrop, containerColor) else Modifier,
-        ),
-    ) {
+    val isTopLevel = navigateUp == null && !isActionMode
+    Box(modifier = modifier) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .glassEdgeFade(color = MaterialTheme.colorScheme.background, alpha = edgeFadeAlpha),
+        )
         TopAppBar(
             navigationIcon = {
                 if (isActionMode) {
-                    IconButton(onClick = onCancelActionMode) {
+                    GlassIconButton(
+                        onClick = onCancelActionMode,
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                    ) {
                         Icon(
                             imageVector = MaterialSymbols.Rounded.Close,
                             contentDescription = stringResource(MR.strings.action_cancel),
@@ -155,22 +168,35 @@ fun AppBar(
                     }
                 } else {
                     navigateUp?.let {
-                        IconButton(onClick = it) {
+                        GlassIconButton(
+                            onClick = it,
+                            modifier = Modifier.padding(horizontal = 8.dp),
+                        ) {
                             UpIcon(navigationIcon = navigationIcon)
                         }
                     }
                 }
             },
-            title = titleContent,
-            actions = actions,
-            colors = if (glassBackdrop != null) {
-                TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color.Transparent,
-                    scrolledContainerColor = Color.Transparent,
+            title = {
+                ProvideTextStyle(
+                    if (isTopLevel) {
+                        MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold)
+                    } else {
+                        MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold)
+                    },
+                    content = titleContent,
                 )
-            } else {
-                TopAppBarDefaults.topAppBarColors(containerColor = containerColor)
             },
+            actions = {
+                GlassCapsule(
+                    modifier = Modifier.padding(horizontal = 8.dp),
+                    content = actions,
+                )
+            },
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = Color.Transparent,
+                scrolledContainerColor = Color.Transparent,
+            ),
             scrollBehavior = scrollBehavior,
         )
     }
@@ -181,11 +207,14 @@ fun AppBarTitle(
     title: String?,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    titleStyle: TextStyle = LocalTextStyle.current,
+    subtitleStyle: TextStyle = MaterialTheme.typography.bodyMedium,
 ) {
     Column(modifier = modifier) {
         title?.let {
             Text(
                 text = it,
+                style = titleStyle,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -193,7 +222,7 @@ fun AppBarTitle(
         subtitle?.let {
             Text(
                 text = it,
-                style = MaterialTheme.typography.bodyMedium,
+                style = subtitleStyle,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.basicMarquee(
@@ -336,6 +365,8 @@ fun SearchToolbar(
                 state = searchFieldState,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .height(GlassControlHeight)
+                    .glassSurface(shape = Capsule(), color = GlassDefaults.color)
                     .focusRequester(focusRequester)
                     .runOnEnterKeyPressed(action = searchAndClearFocus)
                     .showSoftKeyboard(remember { searchQuery.isEmpty() })
@@ -368,6 +399,7 @@ fun SearchToolbar(
                             ),
                         )
                     },
+                    contentPadding = PaddingValues(horizontal = 18.dp),
                     container = {},
                 ),
             )
