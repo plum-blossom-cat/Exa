@@ -86,6 +86,10 @@ data object SettingsAppearanceScreen : SearchableSettings {
                     title = stringResource(MR.strings.pref_dark_theme_pure_black),
                     visible = themeMode != ThemeMode.LIGHT,
                 ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.coverTheme,
+                    title = stringResource(MR.strings.pref_cover_theme),
+                ),
             ),
         )
     }

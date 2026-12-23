@@ -242,6 +242,7 @@
     <string name="theme_yotsuba">Yotsuba</string>
     <string name="theme_tidalwave">Tidal Wave</string>
     <string name="pref_dark_theme_pure_black">Pure black dark mode</string>
+    <string name="pref_cover_theme">Color entries after their cover</string>
     <string name="pref_category_glass">Liquid glass</string>
     <string name="pref_glass_material">Material</string>
     <string name="pref_glass_material_liquid">Liquid</string>

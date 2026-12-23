@@ -40,6 +40,8 @@ class UiPreferences(
 
     val themeDarkAmoled: Preference<Boolean> = preferenceStore.getBoolean("pref_theme_dark_amoled_key", false)
 
+    val coverTheme: Preference<Boolean> = preferenceStore.getBoolean("pref_cover_theme", true)
+
     val glassMaterial: Preference<GlassStyle.Material> = preferenceStore.getEnum(
         "pref_glass_material",
         GlassStyle.Material.LIQUID,
