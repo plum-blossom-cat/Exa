@@ -50,6 +50,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Rename the app to Exa, with its own icon and updates
 - Give switches and sliders a new look
 - Replace toolbars, tabs, filters and the reader's bars with floating glass controls
+- Use bolder headings and rounder corners across the app
 
 ### Improved
 - Download the page being read first in online chapters ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))
