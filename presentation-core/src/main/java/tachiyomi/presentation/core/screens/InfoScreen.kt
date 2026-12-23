@@ -14,23 +14,21 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarDefaults
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.kyant.shapes.RoundedRectangle
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Newspaper
+import tachiyomi.presentation.core.components.material.DialogButton
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.util.secondaryItemAlpha
@@ -50,37 +48,29 @@ fun InfoScreen(
 ) {
     Scaffold(
         bottomBar = {
-            val strokeWidth = Dp.Hairline
-            val borderColor = MaterialTheme.colorScheme.outline
             Column(
                 modifier = Modifier
                     .background(MaterialTheme.colorScheme.background)
-                    .drawBehind {
-                        drawLine(
-                            borderColor,
-                            Offset(0f, 0f),
-                            Offset(size.width, 0f),
-                            strokeWidth.value,
-                        )
-                    }
                     .windowInsetsPadding(NavigationBarDefaults.windowInsets)
-                    .padding(
-                        horizontal = MaterialTheme.padding.medium,
-                        vertical = MaterialTheme.padding.small,
-                    ),
+                    .padding(horizontal = 24.dp, vertical = MaterialTheme.padding.medium),
+                verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
             ) {
-                Button(
+                DialogButton(
+                    onClick = onAcceptClick,
                     modifier = Modifier.fillMaxWidth(),
                     enabled = canAccept,
-                    onClick = onAcceptClick,
+                    prominent = true,
                 ) {
                     Text(text = acceptText)
                 }
                 if (rejectText != null && onRejectClick != null) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall)) {
-                        OutlinedButton(
-                            modifier = Modifier.weight(1f),
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        DialogButton(
                             onClick = onRejectClick,
+                            modifier = Modifier.weight(1f),
                         ) {
                             Text(text = rejectText)
                         }
@@ -106,15 +96,17 @@ fun InfoScreen(
                 .fillMaxWidth()
                 .padding(paddingValues)
                 .padding(top = 48.dp)
-                .padding(horizontal = MaterialTheme.padding.medium),
+                .padding(horizontal = 24.dp),
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier
-                    .padding(bottom = MaterialTheme.padding.small)
-                    .size(48.dp),
-                tint = MaterialTheme.colorScheme.primary,
+                    .padding(bottom = 20.dp)
+                    .background(MaterialTheme.colorScheme.primary, RoundedRectangle(22.dp))
+                    .padding(18.dp)
+                    .size(36.dp),
+                tint = MaterialTheme.colorScheme.onPrimary,
             )
             Text(
                 text = headingText,
@@ -125,7 +117,7 @@ fun InfoScreen(
                 modifier = Modifier
                     .secondaryItemAlpha()
                     .padding(vertical = MaterialTheme.padding.small),
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.bodyLarge,
             )
 
             content()

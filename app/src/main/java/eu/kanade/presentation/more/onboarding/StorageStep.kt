@@ -22,7 +22,7 @@ import eu.kanade.tachiyomi.util.system.launchOrToast
 import kotlinx.coroutines.flow.collectLatest
 import mihon.app.di.appGraph
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.material.Button
+import tachiyomi.presentation.core.components.material.DialogButton
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -53,8 +53,9 @@ internal class StorageStep : OnboardingStep {
                 ),
             )
 
-            Button(
+            DialogButton(
                 modifier = Modifier.fillMaxWidth(),
+                prominent = !isComplete,
                 onClick = { pickStorageLocation.launchOrToast(context, null) },
             ) {
                 Text(stringResource(MR.strings.onboarding_storage_action_select))
@@ -62,11 +63,11 @@ internal class StorageStep : OnboardingStep {
 
             HorizontalDivider(
                 modifier = Modifier.padding(vertical = 8.dp),
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = MaterialTheme.colorScheme.outlineVariant,
             )
 
             Text(stringResource(MR.strings.onboarding_storage_help_info, stringResource(MR.strings.app_name)))
-            Button(
+            DialogButton(
                 modifier = Modifier.fillMaxWidth(),
                 onClick = { handler.openUri(SettingsDataScreen.HELP_URL) },
             ) {

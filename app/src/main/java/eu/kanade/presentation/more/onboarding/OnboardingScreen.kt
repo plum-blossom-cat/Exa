@@ -69,9 +69,9 @@ fun OnboardingScreen(
         Box(
             modifier = Modifier
                 .padding(vertical = MaterialTheme.padding.small)
-                .clip(MaterialTheme.shapes.small)
+                .clip(MaterialTheme.shapes.extraLarge)
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surfaceVariant),
+                .background(MaterialTheme.colorScheme.surfaceContainer),
         ) {
             AnimatedContent(
                 targetState = currentStep,
