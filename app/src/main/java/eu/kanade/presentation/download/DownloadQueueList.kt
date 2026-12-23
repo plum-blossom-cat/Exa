@@ -10,15 +10,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -40,10 +40,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.components.DropdownMenu
+import eu.kanade.presentation.manga.components.MangaCover
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.source.model.Page
 import eu.kanade.tachiyomi.ui.download.DownloadQueueSection
@@ -53,12 +55,15 @@ import kotlinx.coroutines.flow.flowOf
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.DragHandle
 import mihon.icons.materialsymbols.rounded.MoreVert
+import mihon.presentation.core.glass.ListRowDefaults
 import sh.calvin.reorderable.ReorderableCollectionItemScope
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import sh.calvin.reorderable.rememberScroller
+import tachiyomi.domain.manga.model.asMangaCover
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.ListGroupHeader
+import tachiyomi.presentation.core.components.material.ProgressBar
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -278,7 +283,7 @@ private fun ReorderableCollectionItemScope.DownloadQueueHeader(
     onDragStopped: () -> Unit,
 ) {
     Surface(
-        modifier = Modifier.padding(top = MaterialTheme.padding.small),
+        shape = ListRowDefaults.Shape,
         color = listItemContainerColor(isDragging),
         shadowElevation = listItemElevation(isDragging),
     ) {
@@ -313,31 +318,35 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
     val animatedProgress by animateFloatAsState(progress?.fraction ?: 0f, label = "progress")
 
     Surface(
-        modifier = modifier,
+        modifier = modifier.padding(horizontal = ListRowDefaults.OuterPadding),
+        shape = ListRowDefaults.Shape,
         color = listItemContainerColor(isDragging),
         shadowElevation = listItemElevation(isDragging),
     ) {
         Row(
-            modifier = Modifier.padding(
-                start = MaterialTheme.padding.small,
-                end = MaterialTheme.padding.extraSmall,
-            ),
+            modifier = Modifier.padding(start = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            DragHandle(onDragStarted = onDragStarted, onDragStopped = onDragStopped)
+            MangaCover.Square(
+                modifier = Modifier
+                    .padding(end = 14.dp)
+                    .size(52.dp),
+                data = download.manga.asMangaCover(),
+            )
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .padding(vertical = MaterialTheme.padding.small),
-                verticalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small)) {
                     Text(
                         text = download.manga.title,
                         modifier = Modifier.weight(1f),
+                        fontWeight = FontWeight.Medium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodyLarge,
                     )
                     progress?.let {
                         Text(
@@ -349,15 +358,15 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
                 }
                 Text(
                     text = download.chapter.name,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodyMedium,
                 )
-                LinearProgressIndicator(
+                ProgressBar(
                     progress = { animatedProgress },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = MaterialTheme.padding.extraSmall),
+                    modifier = Modifier.padding(top = 6.dp),
+                    height = 5.dp,
                 )
             }
             DownloadQueueItemMenu(
@@ -368,6 +377,7 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
                 onCancel = onCancel,
                 onCancelSeries = onCancelSeries,
             )
+            DragHandle(onDragStarted = onDragStarted, onDragStopped = onDragStopped)
         }
     }
 }
@@ -383,6 +393,7 @@ private fun ReorderableCollectionItemScope.DragHandle(onDragStarted: () -> Unit,
                 onDragStopped = onDragStopped,
             )
             .padding(MaterialTheme.padding.small),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
