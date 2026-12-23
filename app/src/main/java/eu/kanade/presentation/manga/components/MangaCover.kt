@@ -55,4 +55,4 @@ enum class MangaCover(val ratio: Float) {
 private val CoverPlaceholderColor = Color(0x1F888888)
 
 /** Continuous-curvature corners, like iOS draws its artwork and cards. */
-val CoverShape: Shape = RoundedRectangle(8.dp)
+val CoverShape: Shape = RoundedRectangle(10.dp)

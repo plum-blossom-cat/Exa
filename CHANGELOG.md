@@ -58,6 +58,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Open entries with the cover from edge to edge, and the main actions beneath the title
 - Redesign dialogs, sheets, menus and buttons across the app
 - Redesign the chapter list with numbered tiles, and highlight the chapter to read next
+- Redesign lists across the app with larger covers and grouped cards
 
 ### Improved
 - Download the page being read first in online chapters ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))

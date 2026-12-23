@@ -1,21 +1,17 @@
 package eu.kanade.presentation.manga.components
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import mihon.presentation.core.glass.ListRow
 import tachiyomi.domain.manga.model.Manga
-import tachiyomi.presentation.core.components.material.padding
 
 @Composable
 fun BaseMangaListItem(
@@ -27,13 +23,7 @@ fun BaseMangaListItem(
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable RowScope.() -> Unit = { defaultContent(manga) },
 ) {
-    Row(
-        modifier = modifier
-            .clickable(onClick = onClickItem)
-            .height(56.dp)
-            .padding(horizontal = MaterialTheme.padding.medium),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    ListRow(onClick = onClickItem, modifier = modifier) {
         cover()
         content()
         actions()
@@ -42,9 +32,7 @@ fun BaseMangaListItem(
 
 private val defaultCover: @Composable RowScope.(Manga, () -> Unit) -> Unit = { manga, onClick ->
     MangaCover.Square(
-        modifier = Modifier
-            .padding(vertical = MaterialTheme.padding.small)
-            .fillMaxHeight(),
+        modifier = Modifier.size(56.dp),
         data = manga,
         onClick = onClick,
     )
@@ -54,11 +42,10 @@ private val defaultContent: @Composable RowScope.(Manga) -> Unit = {
     Box(modifier = Modifier.weight(1f)) {
         Text(
             text = it.title,
-            modifier = Modifier
-                .padding(start = MaterialTheme.padding.medium),
+            fontWeight = FontWeight.Medium,
             overflow = TextOverflow.Ellipsis,
-            maxLines = 1,
-            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 2,
+            style = MaterialTheme.typography.bodyLarge,
         )
     }
 }
