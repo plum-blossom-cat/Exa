@@ -6,7 +6,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import tachiyomi.presentation.core.components.material.padding
+import androidx.compose.ui.unit.dp
 
 @Composable
 fun ListGroupHeader(
@@ -16,12 +16,9 @@ fun ListGroupHeader(
     Text(
         text = text,
         modifier = modifier
-            .padding(
-                horizontal = MaterialTheme.padding.medium,
-                vertical = MaterialTheme.padding.small,
-            ),
+            .padding(start = 16.dp, top = 20.dp, end = 16.dp, bottom = 8.dp),
         color = MaterialTheme.colorScheme.onSurface,
-        fontWeight = FontWeight.SemiBold,
-        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        style = MaterialTheme.typography.titleLarge,
     )
 }

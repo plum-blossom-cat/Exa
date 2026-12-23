@@ -1,7 +1,6 @@
 package mihon.feature.upcoming.components.calendar
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -14,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -38,20 +38,8 @@ fun CalendarDay(
 
     Box(
         modifier = modifier
-            .then(
-                if (today == date) {
-                    Modifier.border(
-                        border = BorderStroke(
-                            width = 1.dp,
-                            color = MaterialTheme.colorScheme.onBackground,
-                        ),
-                        shape = CircleShape,
-                    )
-                } else {
-                    Modifier
-                },
-            )
             .clip(shape = CircleShape)
+            .background(if (today == date) MaterialTheme.colorScheme.onSurface else Color.Transparent)
             .clickable(onClick = onDayClick)
             .circleLayout(),
         contentAlignment = Alignment.Center,
@@ -60,10 +48,10 @@ fun CalendarDay(
             text = date.day.toString(),
             textAlign = TextAlign.Center,
             fontSize = 16.sp,
-            color = if (date < today) {
-                MaterialTheme.colorScheme.onBackground.copy(alpha = DISABLED_ALPHA)
-            } else {
-                MaterialTheme.colorScheme.onBackground
+            color = when {
+                date < today -> MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_ALPHA)
+                date == today -> MaterialTheme.colorScheme.surface
+                else -> MaterialTheme.colorScheme.onSurface
             },
             fontWeight = FontWeight.SemiBold,
         )
@@ -73,7 +61,11 @@ fun CalendarDay(
                 CalendarIndicator(
                     index = index,
                     size = 56.dp,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = if (date == today) {
+                        MaterialTheme.colorScheme.surface
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    },
                 )
             }
         }
