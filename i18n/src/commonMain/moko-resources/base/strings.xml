@@ -251,6 +251,8 @@
     <string name="pref_glass_material_summary">%s. Frosted and solid are lighter on the battery and older devices</string>
     <string name="pref_glass_blur">Blur</string>
     <string name="pref_glass_opacity">Opacity</string>
+    <string name="pref_continue_reading_bar">Continue reading bar</string>
+    <string name="pref_continue_reading_bar_summary">Show the last read entry above the tabs</string>
     <string name="pref_relative_format">Relative timestamps</string>
     <!-- "Today" instead of "2023-12-31" -->
     <string name="pref_relative_format_summary">\"%1$s\" instead of \"%2$s\"</string>

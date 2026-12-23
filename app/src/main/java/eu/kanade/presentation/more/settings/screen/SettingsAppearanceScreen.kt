@@ -129,6 +129,11 @@ data object SettingsAppearanceScreen : SearchableSettings {
                     valueRange = 10..90 step 5,
                     visible = isTranslucent,
                 ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.continueReadingBar,
+                    title = stringResource(MR.strings.pref_continue_reading_bar),
+                    subtitle = stringResource(MR.strings.pref_continue_reading_bar_summary),
+                ),
             ),
         )
     }

@@ -41,6 +41,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Show a thumbnail next to each chapter when the source provides one, which can be turned on per entry in the chapter settings' Display tab ([@AntsyLich](https://github.com/AntsyLich), [@Secozzi](https://github.com/Secozzi)) ([#4260](https://github.com/mihonapp/mihon/pull/4260))
 - Add settings for the material, blur and opacity of the glass (Settings → Appearance → Liquid glass)
 - Color entries after their cover, which can be turned off (Settings → Appearance → Color entries after their cover)
+- Add a bar above the tabs to pick up the last read entry, which can be turned off (Settings → Appearance → Continue reading bar)
 
 ### Changed
 - Use a new decoder for images Android can't decode itself, like AVIF, JPEG XL and HEIF, and support JPEG 2000 images ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3786](https://github.com/mihonapp/mihon/pull/3786))

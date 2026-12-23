@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.ui.home
 
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -13,6 +14,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,6 +46,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
@@ -54,6 +57,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastForEach
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -61,6 +65,7 @@ import androidx.navigation3.runtime.result.LocalResultEventBus
 import androidx.navigation3.runtime.result.ResultEffect
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import dev.zacsweers.metrox.viewmodel.metroViewModel
 import eu.kanade.presentation.util.rememberAnimatedVectorPainter
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.browse.BrowseShowExtensionsEvent
@@ -69,6 +74,7 @@ import eu.kanade.tachiyomi.ui.history.HistoryTab
 import eu.kanade.tachiyomi.ui.library.LibrarySearchEvent
 import eu.kanade.tachiyomi.ui.library.LibraryTab
 import eu.kanade.tachiyomi.ui.more.MoreTab
+import eu.kanade.tachiyomi.ui.reader.ReaderActivity
 import eu.kanade.tachiyomi.ui.updates.UpdatesTab
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -82,6 +88,9 @@ import mihon.core.navigation.NavigatorDisplay
 import mihon.core.navigation.predictiveBackPop
 import mihon.core.navigation.rememberNavigator
 import mihon.core.navigation.rememberPredictiveBackNavEntryDecorator
+import mihon.feature.continuereading.ContinueReadingBar
+import mihon.feature.continuereading.ContinueReadingBarHeight
+import mihon.feature.continuereading.ContinueReadingViewModel
 import mihon.presentation.core.glass.GlassDefaults
 import mihon.presentation.core.util.isTabletUi
 import mihon.presentation.glass.LiquidBottomTab
@@ -274,6 +283,8 @@ private fun GlassTabScaffold(
     content: @Composable () -> Unit,
 ) {
     val resultEventBus = LocalResultEventBus.current
+    val navigator = LocalNavigator.current
+    val context = LocalContext.current
     val backdrop = rememberLayerBackdrop()
     val visibilityState = animateFloatAsState(
         targetValue = if (tabBarVisible) 1f else 0f,
@@ -281,8 +292,14 @@ private fun GlassTabScaffold(
         label = "tabBarVisibility",
     )
     val visibility by visibilityState
-    val floatingBarHeight = remember(visibilityState) {
-        { (GlassTabBarHeight + GlassTabBarGap) * visibilityState.value.coerceIn(0f, 1f) }
+    val continueReading by metroViewModel<ContinueReadingViewModel>().state.collectAsStateWithLifecycle()
+    val barsHeightState = animateDpAsState(
+        targetValue = GlassTabBarHeight + GlassTabBarGap +
+            if (continueReading != null) ContinueReadingBarHeight + GlassBarSpacing else 0.dp,
+        label = "floatingBarsHeight",
+    )
+    val floatingBarHeight = remember(visibilityState, barsHeightState) {
+        { barsHeightState.value * visibilityState.value.coerceIn(0f, 1f) }
     }
     val barShown by remember(visibilityState) { derivedStateOf { visibilityState.value > 0.01f } }
 
@@ -302,15 +319,7 @@ private fun GlassTabScaffold(
         if (tabBarVisible || barShown) {
             val colorScheme = MaterialTheme.colorScheme
             CompositionLocalProvider(LocalContentColor provides colorScheme.onSurface) {
-                LiquidBottomTabs(
-                    selectedTabIndex = { TABS.indexOf(tabNavigator.current).coerceAtLeast(0) },
-                    onTabSelected = { tabNavigator.replaceAll(TABS[it]) },
-                    backdrop = backdrop,
-                    tabsCount = TABS.size,
-                    containerColor = GlassDefaults.color.copy(alpha = LocalGlassStyle.current.surfaceOpacity),
-                    accentColor = colorScheme.primary,
-                    indicatorColor = colorScheme.onSurface.copy(alpha = 0.1f),
-                    height = GlassTabBarHeight,
+                Column(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .windowInsetsPadding(
@@ -320,38 +329,62 @@ private fun GlassTabScaffold(
                         .graphicsLayer {
                             translationY = (1f - visibility) * (size.height + GlassTabBarGap.toPx() * 4)
                             alpha = visibility.coerceIn(0f, 1f)
+                            // Without an offscreen buffer to clip them, the shadows keep their full reach
+                            compositingStrategy = CompositingStrategy.ModulateAlpha
                         },
                 ) {
-                    TABS.fastForEach { tab ->
-                        val selected = tabNavigator.current == tab
-                        val options = tab.options(selected)
-                        LiquidBottomTab(
-                            selected = selected,
+                    continueReading?.let {
+                        ContinueReadingBar(
+                            state = it,
+                            backdrop = backdrop,
                             onClick = {
-                                if (!selected) {
-                                    tabNavigator.replaceAll(tab)
-                                } else {
-                                    resultEventBus.sendResult(resultKey = tab.reselectEventKey, result = Unit)
-                                }
+                                context.startActivity(ReaderActivity.newIntent(context, it.mangaId, it.chapterId))
                             },
-                        ) {
-                            val badge = tabBadge(tab)
-                            BadgedBox(badge = { badge?.invoke() }) {
-                                Icon(
-                                    painter = options.icon,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(24.dp),
+                            onClickCover = { navigator.push(MangaRoute(it.mangaId)) },
+                            modifier = Modifier.padding(bottom = GlassBarSpacing),
+                        )
+                    }
+                    LiquidBottomTabs(
+                        selectedTabIndex = { TABS.indexOf(tabNavigator.current).coerceAtLeast(0) },
+                        onTabSelected = { tabNavigator.replaceAll(TABS[it]) },
+                        backdrop = backdrop,
+                        tabsCount = TABS.size,
+                        containerColor = GlassDefaults.color.copy(alpha = LocalGlassStyle.current.surfaceOpacity),
+                        accentColor = colorScheme.primary,
+                        indicatorColor = colorScheme.onSurface.copy(alpha = 0.1f),
+                        height = GlassTabBarHeight,
+                    ) {
+                        TABS.fastForEach { tab ->
+                            val selected = tabNavigator.current == tab
+                            val options = tab.options(selected)
+                            LiquidBottomTab(
+                                selected = selected,
+                                onClick = {
+                                    if (!selected) {
+                                        tabNavigator.replaceAll(tab)
+                                    } else {
+                                        resultEventBus.sendResult(resultKey = tab.reselectEventKey, result = Unit)
+                                    }
+                                },
+                            ) {
+                                val badge = tabBadge(tab)
+                                BadgedBox(badge = { badge?.invoke() }) {
+                                    Icon(
+                                        painter = options.icon,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(24.dp),
+                                    )
+                                }
+                                Text(
+                                    text = options.title,
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                    ),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
-                            Text(
-                                text = options.title,
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                ),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
                         }
                     }
                 }
@@ -470,6 +503,7 @@ data class TabOptions(
 
 private val GlassTabBarHeight = 64.dp
 private val GlassTabBarGap = 12.dp
+private val GlassBarSpacing = 8.dp
 
 // Tabs swap in place like iOS: a quick cross-fade with the incoming tab settling from a hair smaller.
 private val tabTransition = (

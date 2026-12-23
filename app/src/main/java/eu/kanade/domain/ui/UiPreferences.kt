@@ -53,6 +53,8 @@ class UiPreferences(
     /** In percent. */
     val glassOpacity: Preference<Int> = preferenceStore.getInt("pref_glass_opacity", 45)
 
+    val continueReadingBar: Preference<Boolean> = preferenceStore.getBoolean("pref_continue_reading_bar", true)
+
     val relativeTime: Preference<Boolean> = preferenceStore.getBoolean("relative_time_v2", true)
 
     val dateFormat: Preference<String> = preferenceStore.getString("app_date_format", "")
