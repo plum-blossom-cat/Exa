@@ -53,6 +53,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Replace toolbars, tabs, filters and the reader's bars with floating glass controls
 - Use bolder headings and rounder corners across the app
 - Group settings into cards
+- Open entries with the cover from edge to edge, and the main actions beneath the title
 
 ### Improved
 - Download the page being read first in online chapters ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))
