@@ -1,15 +1,17 @@
 package tachiyomi.presentation.core.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -17,7 +19,6 @@ import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -26,7 +27,6 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
@@ -42,21 +42,26 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.kyant.shapes.Capsule
 import dev.icerock.moko.resources.StringResource
 import kotlinx.coroutines.flow.drop
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.ArrowDownward
 import mihon.icons.materialsymbols.rounded.ArrowUpward
-import mihon.icons.materialsymbols.rounded.CheckBoxOutlineBlank
-import mihon.icons.materialsymbols.roundedfilled.CheckBox
-import mihon.icons.materialsymbols.roundedfilled.DisabledByDefault
+import mihon.icons.materialsymbols.rounded.Check
+import mihon.icons.materialsymbols.rounded.RadioButtonUnchecked
+import mihon.icons.materialsymbols.roundedfilled.Cancel
+import mihon.icons.materialsymbols.roundedfilled.CheckCircle
+import mihon.presentation.core.glass.GlassSwitch
+import mihon.presentation.core.glass.GroupedCard
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.TriState
 import tachiyomi.core.common.preference.toggle
@@ -69,8 +74,31 @@ import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 
 object SettingsItemsPaddings {
-    val Horizontal = 24.dp
-    val Vertical = 10.dp
+    val Horizontal = 16.dp
+    val Vertical = 12.dp
+}
+
+/** Card with the settings of one section of a sheet, under an optional [title]. */
+@Composable
+fun SettingsGroup(
+    modifier: Modifier = Modifier,
+    title: String? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    Column(modifier = modifier.padding(bottom = 16.dp)) {
+        if (title != null) {
+            Text(
+                text = title,
+                modifier = Modifier.padding(start = 32.dp, end = 32.dp, bottom = 8.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
+        GroupedCard(
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
+            content = content,
+        )
+    }
 }
 
 @Composable
@@ -116,12 +144,15 @@ fun BaseSortItem(label: String, icon: ImageVector?, onClick: () -> Unit) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .background(MaterialTheme.colorScheme.primary, Capsule())
+                        .padding(3.dp)
+                        .size(18.dp),
+                    tint = MaterialTheme.colorScheme.onPrimary,
                 )
-            } else {
-                Spacer(modifier = Modifier.size(24.dp))
             }
         },
+        emphasized = icon != null,
         onClick = onClick,
     )
 }
@@ -141,7 +172,7 @@ fun CheckboxItem(label: String, checked: Boolean, onClick: () -> Unit) {
     BaseSettingsItem(
         label = label,
         widget = {
-            Checkbox(
+            GlassSwitch(
                 checked = checked,
                 onCheckedChange = null,
             )
@@ -155,11 +186,15 @@ fun RadioItem(label: String, selected: Boolean, onClick: () -> Unit) {
     BaseSettingsItem(
         label = label,
         widget = {
-            RadioButton(
-                selected = selected,
-                onClick = null,
-            )
+            if (selected) {
+                Icon(
+                    imageVector = MaterialSymbols.Rounded.Check,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
         },
+        emphasized = selected,
         onClick = onClick,
     )
 }
@@ -172,8 +207,7 @@ fun SliderItem(
     onChange: (Int) -> Unit,
     steps: Int = with(valueRange) { (last - first) - 1 },
     valueString: String = value.toString(),
-    labelStyle: TextStyle = MaterialTheme.typography.bodyMedium,
-    pillColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    labelStyle: TextStyle = MaterialTheme.typography.bodyLarge,
 ) {
     BaseSliderItem(
         value = value,
@@ -183,7 +217,6 @@ fun SliderItem(
         valueString = valueString,
         onChange = onChange,
         titleStyle = labelStyle,
-        pillColor = pillColor,
         modifier = Modifier.padding(
             horizontal = SettingsItemsPaddings.Horizontal,
             vertical = SettingsItemsPaddings.Vertical,
@@ -203,7 +236,6 @@ fun BaseSliderItem(
     valueString: String = value.toString(),
     titleStyle: TextStyle = MaterialTheme.typography.titleLarge,
     subtitleStyle: TextStyle = MaterialTheme.typography.bodySmall,
-    pillColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
 ) {
     val haptic = LocalHapticFeedback.current
     Column(
@@ -229,10 +261,10 @@ fun BaseSliderItem(
                     )
                 }
             }
-            Pill(
+            Text(
                 text = valueString,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
-                color = pillColor,
             )
         }
         Slider(
@@ -342,35 +374,32 @@ fun TriStateItem(
                 },
             )
             .fillMaxWidth()
-            .padding(
-                horizontal = SettingsItemsPaddings.Horizontal,
-                vertical = SettingsItemsPaddings.Vertical,
-            ),
+            .heightIn(min = 52.dp)
+            .padding(horizontal = SettingsItemsPaddings.Horizontal, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.large),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium),
     ) {
         val stateAlpha = if (enabled && onClick != null) 1f else DISABLED_ALPHA
 
-        Icon(
-            imageVector = when (state) {
-                TriState.DISABLED -> MaterialSymbols.Rounded.CheckBoxOutlineBlank
-                TriState.ENABLED_IS -> MaterialSymbols.RoundedFilled.CheckBox
-                TriState.ENABLED_NOT -> MaterialSymbols.RoundedFilled.DisabledByDefault
-            },
-            contentDescription = null,
-            tint = if (!enabled || state == TriState.DISABLED) {
-                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = stateAlpha)
-            } else {
-                when (onClick) {
-                    null -> MaterialTheme.colorScheme.onSurface.copy(alpha = DISABLED_ALPHA)
-                    else -> MaterialTheme.colorScheme.primary
-                }
-            },
-        )
         Text(
             text = label,
+            modifier = Modifier.weight(1f),
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = stateAlpha),
-            style = MaterialTheme.typography.bodyMedium,
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        Icon(
+            imageVector = when (state) {
+                TriState.DISABLED -> MaterialSymbols.Rounded.RadioButtonUnchecked
+                TriState.ENABLED_IS -> MaterialSymbols.RoundedFilled.CheckCircle
+                TriState.ENABLED_NOT -> MaterialSymbols.RoundedFilled.Cancel
+            },
+            contentDescription = null,
+            modifier = Modifier.alpha(stateAlpha),
+            tint = when (state) {
+                TriState.DISABLED -> MaterialTheme.colorScheme.outline
+                TriState.ENABLED_IS -> MaterialTheme.colorScheme.primary
+                TriState.ENABLED_NOT -> MaterialTheme.colorScheme.error
+            },
         )
     }
 }
@@ -434,22 +463,23 @@ private fun BaseSettingsItem(
     label: String,
     widget: @Composable RowScope.() -> Unit,
     onClick: () -> Unit,
+    emphasized: Boolean = false,
 ) {
     Row(
         modifier = Modifier
             .clickable(onClick = onClick)
             .fillMaxWidth()
-            .padding(
-                horizontal = SettingsItemsPaddings.Horizontal,
-                vertical = SettingsItemsPaddings.Vertical,
-            ),
+            .heightIn(min = 52.dp)
+            .padding(horizontal = SettingsItemsPaddings.Horizontal, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(24.dp),
+        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium),
     ) {
-        widget(this)
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
+            fontWeight = if (emphasized) FontWeight.SemiBold else null,
+            style = MaterialTheme.typography.bodyLarge,
         )
+        widget(this)
     }
 }

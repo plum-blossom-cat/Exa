@@ -1,12 +1,13 @@
 package eu.kanade.presentation.reader
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +23,8 @@ import mihon.icons.materialsymbols.rounded.Save
 import mihon.icons.materialsymbols.rounded.Share
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.ActionButton
+import tachiyomi.presentation.core.components.material.AlertDialog
+import tachiyomi.presentation.core.components.material.DialogButton
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -36,17 +39,23 @@ fun ReaderPageActionsDialog(
 
     AdaptiveSheet(onDismissRequest = onDismissRequest) {
         Row(
-            modifier = Modifier.padding(vertical = 16.dp),
+            modifier = Modifier
+                .padding(16.dp)
+                .height(IntrinsicSize.Min),
             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
         ) {
             ActionButton(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
                 title = stringResource(MR.strings.set_as_cover),
                 icon = MaterialSymbols.Rounded.Photo,
                 onClick = { showSetCoverDialog = true },
             )
             ActionButton(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
                 title = stringResource(MR.strings.action_copy_to_clipboard),
                 icon = MaterialSymbols.Rounded.ContentCopy,
                 onClick = {
@@ -55,7 +64,9 @@ fun ReaderPageActionsDialog(
                 },
             )
             ActionButton(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
                 title = stringResource(MR.strings.action_share),
                 icon = MaterialSymbols.Rounded.Share,
                 onClick = {
@@ -64,7 +75,9 @@ fun ReaderPageActionsDialog(
                 },
             )
             ActionButton(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight(),
                 title = stringResource(MR.strings.action_save),
                 icon = MaterialSymbols.Rounded.Save,
                 onClick = {
@@ -96,12 +109,12 @@ private fun SetCoverDialog(
             Text(stringResource(MR.strings.confirm_set_image_as_cover))
         },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
+            DialogButton(onClick = onConfirm) {
                 Text(stringResource(MR.strings.action_ok))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            DialogButton(onClick = onDismiss) {
                 Text(stringResource(MR.strings.action_cancel))
             }
         },

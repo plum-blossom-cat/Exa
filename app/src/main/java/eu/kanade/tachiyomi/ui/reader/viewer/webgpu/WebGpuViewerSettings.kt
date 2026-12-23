@@ -13,9 +13,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -72,6 +69,10 @@ import tachiyomi.presentation.core.components.HeadingItem
 import tachiyomi.presentation.core.components.SettingsChipRow
 import tachiyomi.presentation.core.components.SettingsItemsPaddings
 import tachiyomi.presentation.core.components.SliderItem
+import tachiyomi.presentation.core.components.material.AlertDialog
+import tachiyomi.presentation.core.components.material.Checkbox
+import tachiyomi.presentation.core.components.material.DialogButton
+import tachiyomi.presentation.core.components.material.FilterChip
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -129,7 +130,6 @@ internal fun WebGpuViewerSettings(viewModel: ReaderSettingsViewModel) {
             onChange = {
                 viewModel.preferences.continuousMinWidth.set(it)
             },
-            pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
         )
 
         if (resolved == ReadingMode.CONTINUOUS_VERTICAL) {
@@ -142,7 +142,6 @@ internal fun WebGpuViewerSettings(viewModel: ReaderSettingsViewModel) {
                 onChange = {
                     viewModel.preferences.continuousGap.set(it)
                 },
-                pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             )
         }
 
@@ -337,7 +336,7 @@ private fun rememberShaderPicker(pref: Preference<List<WebGpuShader>>, sampler: 
         AlertDialog(
             onDismissRequest = { error = null },
             confirmButton = {
-                TextButton(onClick = { error = null }) {
+                DialogButton(onClick = { error = null }) {
                     Text(stringResource(MR.strings.action_ok))
                 }
             },
@@ -575,7 +574,6 @@ private fun ShaderParams(
                             set(if (integer) new.roundToInt().toFloat() else new)
                         },
                         titleStyle = MaterialTheme.typography.bodyMedium,
-                        pillColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         modifier = itemModifier,
                     )
                 } else {

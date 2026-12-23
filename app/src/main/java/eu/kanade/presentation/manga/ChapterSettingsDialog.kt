@@ -6,16 +6,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,8 +33,12 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.CheckboxItem
 import tachiyomi.presentation.core.components.LabeledCheckbox
 import tachiyomi.presentation.core.components.RadioItem
+import tachiyomi.presentation.core.components.SettingsGroup
+import tachiyomi.presentation.core.components.SettingsItemsPaddings
 import tachiyomi.presentation.core.components.SortItem
 import tachiyomi.presentation.core.components.TriStateItem
+import tachiyomi.presentation.core.components.material.AlertDialog
+import tachiyomi.presentation.core.components.material.DialogButton
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.active
 
@@ -93,34 +95,36 @@ fun ChapterSettingsDialog(
                 .padding(vertical = TabbedDialogPaddings.Vertical)
                 .verticalScroll(rememberScrollState()),
         ) {
-            when (page) {
-                0 -> {
-                    FilterPage(
-                        downloadFilter = manga?.downloadedFilter(downloadedOnly) ?: TriState.DISABLED,
-                        onDownloadFilterChanged = onDownloadFilterChanged
-                            .takeUnless { downloadedOnly },
-                        unreadFilter = manga?.unreadFilter ?: TriState.DISABLED,
-                        onUnreadFilterChanged = onUnreadFilterChanged,
-                        bookmarkedFilter = manga?.bookmarkedFilter ?: TriState.DISABLED,
-                        onBookmarkedFilterChanged = onBookmarkedFilterChanged,
-                        scanlatorFilterActive = scanlatorFilterActive,
-                        onScanlatorFilterClicked = onScanlatorFilterClicked,
-                    )
-                }
-                1 -> {
-                    SortPage(
-                        sortingMode = manga?.sorting ?: 0,
-                        sortDescending = manga?.sortDescending() ?: false,
-                        onItemSelected = onSortModeChanged,
-                    )
-                }
-                2 -> {
-                    DisplayPage(
-                        displayMode = manga?.displayMode ?: 0,
-                        onItemSelected = onDisplayModeChanged,
-                        showChapterThumbnail = manga?.showChapterThumbnail == true,
-                        onChapterThumbnailChanged = onChapterThumbnailChanged,
-                    )
+            SettingsGroup {
+                when (page) {
+                    0 -> {
+                        FilterPage(
+                            downloadFilter = manga?.downloadedFilter(downloadedOnly) ?: TriState.DISABLED,
+                            onDownloadFilterChanged = onDownloadFilterChanged
+                                .takeUnless { downloadedOnly },
+                            unreadFilter = manga?.unreadFilter ?: TriState.DISABLED,
+                            onUnreadFilterChanged = onUnreadFilterChanged,
+                            bookmarkedFilter = manga?.bookmarkedFilter ?: TriState.DISABLED,
+                            onBookmarkedFilterChanged = onBookmarkedFilterChanged,
+                            scanlatorFilterActive = scanlatorFilterActive,
+                            onScanlatorFilterClicked = onScanlatorFilterClicked,
+                        )
+                    }
+                    1 -> {
+                        SortPage(
+                            sortingMode = manga?.sorting ?: 0,
+                            sortDescending = manga?.sortDescending() ?: false,
+                            onItemSelected = onSortModeChanged,
+                        )
+                    }
+                    2 -> {
+                        DisplayPage(
+                            displayMode = manga?.displayMode ?: 0,
+                            onItemSelected = onDisplayModeChanged,
+                            showChapterThumbnail = manga?.showChapterThumbnail == true,
+                            onChapterThumbnailChanged = onChapterThumbnailChanged,
+                        )
+                    }
                 }
             }
         }
@@ -168,22 +172,23 @@ fun ScanlatorFilterItem(
         modifier = Modifier
             .clickable(onClick = onClick)
             .fillMaxWidth()
-            .padding(horizontal = TabbedDialogPaddings.Horizontal, vertical = 12.dp),
+            .heightIn(min = 52.dp)
+            .padding(horizontal = SettingsItemsPaddings.Horizontal),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(24.dp),
     ) {
+        Text(
+            text = stringResource(MR.strings.scanlator),
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyLarge,
+        )
         Icon(
             imageVector = MaterialSymbols.Rounded.Group,
             contentDescription = null,
             tint = if (active) {
-                MaterialTheme.colorScheme.active
+                MaterialTheme.colorScheme.primary
             } else {
-                LocalContentColor.current
+                MaterialTheme.colorScheme.outline
             },
-        )
-        Text(
-            text = stringResource(MR.strings.scanlator),
-            style = MaterialTheme.typography.bodyMedium,
         )
     }
 }
@@ -257,12 +262,12 @@ private fun SetAsDefaultDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismissRequest) {
+            DialogButton(onClick = onDismissRequest) {
                 Text(text = stringResource(MR.strings.action_cancel))
             }
         },
         confirmButton = {
-            TextButton(
+            DialogButton(
                 onClick = {
                     onConfirmed(optionalChecked)
                     onDismissRequest()

@@ -12,7 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
@@ -31,14 +30,14 @@ import eu.kanade.presentation.components.AdaptiveSheet
 import mihon.domain.migration.models.MigrationFlag
 import mihon.feature.common.utils.getLabel
 import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.rounded.Check
 import mihon.icons.materialsymbols.roundedfilled.Warning
 import mihon.presentation.core.glass.GlassSwitch
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.getAndSet
 import tachiyomi.core.common.preference.toggle
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.material.Button
+import tachiyomi.presentation.core.components.material.DialogButton
+import tachiyomi.presentation.core.components.material.FilterChip
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.theme.active
@@ -94,14 +93,6 @@ fun MigrationConfigScreenSheet(
                                     }
                                 },
                                 label = { Text(stringResource(flag.getLabel())) },
-                                leadingIcon = {
-                                    if (selected) {
-                                        Icon(
-                                            imageVector = MaterialSymbols.Rounded.Check,
-                                            contentDescription = null,
-                                        )
-                                    }
-                                },
                             )
                         }
                 }
@@ -158,8 +149,7 @@ fun MigrationConfigScreenSheet(
                     preference = preferences.migrationPrioritizeByChapters,
                 )
             }
-            HorizontalDivider()
-            Button(
+            DialogButton(
                 onClick = {
                     val cleanedExtraSearchQuery = extraSearchQueryState.text.toString().trim().ifBlank { null }
                     onStartMigration(cleanedExtraSearchQuery)
@@ -168,8 +158,9 @@ fun MigrationConfigScreenSheet(
                     .fillMaxWidth()
                     .padding(
                         horizontal = MaterialTheme.padding.medium,
-                        vertical = MaterialTheme.padding.small,
+                        vertical = MaterialTheme.padding.medium,
                     ),
+                prominent = true,
             ) {
                 Text(text = stringResource(MR.strings.migrationConfigScreen_continueButtonText))
             }

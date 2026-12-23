@@ -20,8 +20,7 @@ import androidx.compose.ui.window.PopupProperties
 import com.kyant.shapes.RoundedRectangle
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.ArrowRight
-import mihon.icons.materialsymbols.rounded.RadioButtonChecked
-import mihon.icons.materialsymbols.rounded.RadioButtonUnchecked
+import mihon.icons.materialsymbols.rounded.Check
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import androidx.compose.material3.DropdownMenu as ComposeDropdownMenu
@@ -68,14 +67,9 @@ fun RadioMenuItem(
         trailingIcon = {
             if (isChecked) {
                 Icon(
-                    imageVector = MaterialSymbols.Rounded.RadioButtonChecked,
+                    imageVector = MaterialSymbols.Rounded.Check,
                     contentDescription = stringResource(MR.strings.selected),
                     tint = MaterialTheme.colorScheme.primary,
-                )
-            } else {
-                Icon(
-                    imageVector = MaterialSymbols.Rounded.RadioButtonUnchecked,
-                    contentDescription = stringResource(MR.strings.not_selected),
                 )
             }
         },

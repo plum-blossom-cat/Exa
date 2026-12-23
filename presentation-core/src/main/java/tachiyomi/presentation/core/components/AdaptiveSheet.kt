@@ -3,11 +3,14 @@ package tachiyomi.presentation.core.components
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -23,12 +26,20 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.kyant.shapes.Capsule
 import com.kyant.shapes.RoundedRectangle
 import com.kyant.shapes.UnevenRoundedRectangle
 import kotlinx.coroutines.launch
+
+object AdaptiveSheetDefaults {
+    val containerColor: Color
+        @Composable
+        get() = MaterialTheme.colorScheme.surfaceContainerLow
+}
 
 @Composable
 fun AdaptiveSheet(
@@ -77,7 +88,7 @@ fun AdaptiveSheet(
                         .padding(vertical = 16.dp)
                         .then(modifier),
                     shape = DialogShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    color = AdaptiveSheetDefaults.containerColor,
                     content = {
                         BackHandler(
                             enabled =
@@ -103,14 +114,21 @@ fun AdaptiveSheet(
             sheetMaxWidth = 460.dp,
             sheetGesturesEnabled = enableImplicitDismiss,
             shape = BottomSheetShape,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            containerColor = AdaptiveSheetDefaults.containerColor,
             dragHandle = null,
             properties = ModalBottomSheetProperties(
                 shouldDismissOnBackPress = enableImplicitDismiss,
                 shouldDismissOnClickOutside = enableImplicitDismiss,
             ),
         ) {
-            Box(modifier = modifier) {
+            Column(modifier = modifier) {
+                Box(
+                    modifier = Modifier
+                        .padding(top = 8.dp, bottom = 4.dp)
+                        .size(width = 36.dp, height = 5.dp)
+                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.2f), Capsule())
+                        .align(Alignment.CenterHorizontally),
+                )
                 content()
             }
         }
@@ -124,5 +142,5 @@ private val dialogProperties = DialogProperties(
 
 private val sheetAnimationSpec = tween<Float>(durationMillis = 350)
 
-private val DialogShape = RoundedRectangle(28.dp)
-private val BottomSheetShape = UnevenRoundedRectangle(topStart = 28.dp, topEnd = 28.dp)
+private val DialogShape = RoundedRectangle(32.dp)
+private val BottomSheetShape = UnevenRoundedRectangle(topStart = 32.dp, topEnd = 32.dp)

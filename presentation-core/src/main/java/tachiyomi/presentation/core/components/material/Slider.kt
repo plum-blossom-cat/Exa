@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderColors
 import androidx.compose.material3.SliderDefaults
@@ -30,7 +31,7 @@ fun Slider(
     valueRange: IntProgression = 0..1,
     @IntRange(from = 0) steps: Int = with(valueRange) { (last - first) - 1 },
     onValueChangeFinished: (() -> Unit)? = null,
-    colors: SliderColors = SliderDefaults.colors(),
+    colors: SliderColors = sliderColors(),
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     thumb: @Composable (SliderState) -> Unit = {
         SliderThumb()
@@ -60,6 +61,11 @@ fun Slider(
     )
 }
 
+@Composable
+private fun sliderColors(): SliderColors = SliderDefaults.colors(
+    inactiveTrackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f),
+)
+
 /** White capsule, as wide as a finger leaves visible around it. */
 @Composable
 fun SliderThumb(modifier: Modifier = Modifier) {
@@ -76,7 +82,7 @@ fun SliderThumb(modifier: Modifier = Modifier) {
 fun SliderTrack(
     sliderState: SliderState,
     modifier: Modifier = Modifier,
-    colors: SliderColors = SliderDefaults.colors(),
+    colors: SliderColors = sliderColors(),
     enabled: Boolean = true,
 ) {
     SliderDefaults.Track(
