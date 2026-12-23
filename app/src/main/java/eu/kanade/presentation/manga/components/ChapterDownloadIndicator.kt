@@ -1,6 +1,7 @@
 package eu.kanade.presentation.manga.components
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
@@ -22,24 +23,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.kyant.shapes.Capsule
 import eu.kanade.presentation.components.DropdownMenu
 import eu.kanade.tachiyomi.data.download.model.Download
 import mihon.icons.custommaterialsymbols.CustomMaterialSymbols
 import mihon.icons.custommaterialsymbols.rounded.DownloadArrow
-import mihon.icons.custommaterialsymbols.rounded.DownloadCircle
 import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.rounded.Error
-import mihon.icons.materialsymbols.roundedfilled.CheckCircle
+import mihon.icons.materialsymbols.rounded.Check
+import mihon.icons.materialsymbols.rounded.Download
+import mihon.icons.materialsymbols.rounded.Refresh
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.IconButtonTokens
 import tachiyomi.presentation.core.i18n.stringResource
-import tachiyomi.presentation.core.util.secondaryItemAlpha
 
 enum class ChapterDownloadAction {
     START,
@@ -96,15 +98,13 @@ private fun NotDownloadedIndicator(
                 hapticFeedback = LocalHapticFeedback.current,
                 onLongClick = { onClick(ChapterDownloadAction.START_NOW) },
                 onClick = { onClick(ChapterDownloadAction.START) },
-            )
-            .secondaryItemAlpha(),
+            ),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = CustomMaterialSymbols.Rounded.DownloadCircle,
+        IndicatorIcon(
+            imageVector = MaterialSymbols.Rounded.Download,
             contentDescription = stringResource(MR.strings.manga_download),
-            modifier = Modifier.size(IndicatorSize),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -129,7 +129,7 @@ private fun DownloadingIndicator(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        val color = MaterialTheme.colorScheme.onSurfaceVariant
+        val color = MaterialTheme.colorScheme.primary
         val trackColor = color.copy(alpha = TRACK_ALPHA)
         val stroke = Stroke(width = with(LocalDensity.current) { IndicatorStrokeWidth.toPx() }, cap = StrokeCap.Round)
         val downloadProgress = downloadProgressProvider()
@@ -206,11 +206,10 @@ private fun DownloadedIndicator(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = MaterialSymbols.RoundedFilled.CheckCircle,
-            contentDescription = null,
-            modifier = Modifier.size(IndicatorSize),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        IndicatorIcon(
+            imageVector = MaterialSymbols.Rounded.Check,
+            contentDescription = stringResource(MR.strings.label_downloaded),
+            color = MaterialTheme.colorScheme.primary,
         )
         DropdownMenu(expanded = isMenuExpanded, onDismissRequest = { isMenuExpanded = false }) {
             DropdownMenuItem(
@@ -241,13 +240,25 @@ private fun ErrorIndicator(
             ),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(
-            imageVector = MaterialSymbols.Rounded.Error,
+        IndicatorIcon(
+            imageVector = MaterialSymbols.Rounded.Refresh,
             contentDescription = stringResource(MR.strings.chapter_error),
-            modifier = Modifier.size(IndicatorSize),
-            tint = MaterialTheme.colorScheme.error,
+            color = MaterialTheme.colorScheme.error,
         )
     }
+}
+
+@Composable
+private fun IndicatorIcon(imageVector: ImageVector, contentDescription: String, color: Color) {
+    Icon(
+        imageVector = imageVector,
+        contentDescription = contentDescription,
+        modifier = Modifier
+            .size(IndicatorSize)
+            .background(color.copy(alpha = 0.12f), Capsule())
+            .padding(6.dp),
+        tint = color,
+    )
 }
 
 private fun Modifier.commonClickable(
@@ -270,7 +281,7 @@ private fun Modifier.commonClickable(
     ),
 )
 
-private val IndicatorSize = 26.dp
+private val IndicatorSize = 30.dp
 private val IndicatorPadding = 1.dp
 private val IndicatorWavelength = 7.dp
 private const val INDICATOR_AMPLITUDE = 0.6f
