@@ -2,10 +2,8 @@ package eu.kanade.presentation.history.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -15,6 +13,8 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.LabeledCheckbox
+import tachiyomi.presentation.core.components.material.AlertDialog
+import tachiyomi.presentation.core.components.material.DialogButton
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -44,7 +44,7 @@ fun HistoryDeleteDialog(
         },
         onDismissRequest = onDismissRequest,
         confirmButton = {
-            TextButton(onClick = {
+            DialogButton(onClick = {
                 onDelete(removeEverything)
                 onDismissRequest()
             }) {
@@ -52,7 +52,7 @@ fun HistoryDeleteDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismissRequest) {
+            DialogButton(onClick = onDismissRequest) {
                 Text(text = stringResource(MR.strings.action_cancel))
             }
         },
@@ -73,7 +73,7 @@ fun HistoryDeleteAllDialog(
         },
         onDismissRequest = onDismissRequest,
         confirmButton = {
-            TextButton(onClick = {
+            DialogButton(onClick = {
                 onDelete()
                 onDismissRequest()
             }) {
@@ -81,7 +81,7 @@ fun HistoryDeleteAllDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismissRequest) {
+            DialogButton(onClick = onDismissRequest) {
                 Text(text = stringResource(MR.strings.action_cancel))
             }
         },

@@ -56,6 +56,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Use bolder headings and rounder corners across the app
 - Group settings into cards
 - Open entries with the cover from edge to edge, and the main actions beneath the title
+- Redesign dialogs, sheets, menus and buttons across the app
 
 ### Improved
 - Download the page being read first in online chapters ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))

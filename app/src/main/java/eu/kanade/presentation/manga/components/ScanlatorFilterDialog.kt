@@ -3,34 +3,29 @@ package eu.kanade.presentation.manga.components
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import mihon.icons.materialsymbols.MaterialSymbols
-import mihon.icons.materialsymbols.rounded.CheckBoxOutlineBlank
-import mihon.icons.materialsymbols.roundedfilled.DisabledByDefault
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.material.TextButton
+import tachiyomi.presentation.core.components.material.AlertDialog
+import tachiyomi.presentation.core.components.material.CheckMark
+import tachiyomi.presentation.core.components.material.DialogButton
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
 
@@ -66,6 +61,7 @@ fun ScanlatorFilterDialog(
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier
+                                    .clip(MaterialTheme.shapes.small)
                                     .clickable {
                                         if (isExcluded) {
                                             mutableExcludedScanlators.remove(scanlator)
@@ -73,26 +69,15 @@ fun ScanlatorFilterDialog(
                                             mutableExcludedScanlators.add(scanlator)
                                         }
                                     }
-                                    .minimumInteractiveComponentSize()
-                                    .clip(MaterialTheme.shapes.small)
+                                    .heightIn(min = 48.dp)
                                     .fillMaxWidth()
                                     .padding(horizontal = MaterialTheme.padding.small),
                             ) {
-                                Icon(
-                                    imageVector = if (isExcluded) {
-                                        MaterialSymbols.RoundedFilled.DisabledByDefault
-                                    } else {
-                                        MaterialSymbols.Rounded.CheckBoxOutlineBlank
-                                    },
-                                    tint = if (isExcluded) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        LocalContentColor.current
-                                    },
-                                    contentDescription = null,
+                                CheckMark(
+                                    state = if (isExcluded) ToggleableState.Indeterminate else ToggleableState.Off,
                                 )
                                 if (scanlator.isEmpty()) {
-                                    Column(modifier = Modifier.padding(start = 24.dp)) {
+                                    Column(modifier = Modifier.padding(start = 16.dp)) {
                                         Text(
                                             text = stringResource(MR.strings.unknown),
                                             style = MaterialTheme.typography.bodyMedium,
@@ -108,7 +93,7 @@ fun ScanlatorFilterDialog(
                                     Text(
                                         text = scanlator,
                                         style = MaterialTheme.typography.bodyMedium,
-                                        modifier = Modifier.padding(start = 24.dp),
+                                        modifier = Modifier.padding(start = 16.dp),
                                     )
                                 }
                             }
@@ -123,32 +108,29 @@ fun ScanlatorFilterDialog(
             usePlatformDefaultWidth = true,
         ),
         confirmButton = {
-            if (sortedAvailableScanlators.isEmpty()) {
-                TextButton(onClick = onDismissRequest) {
-                    Text(text = stringResource(MR.strings.action_cancel))
+            if (sortedAvailableScanlators.isNotEmpty()) {
+                DialogButton(
+                    onClick = {
+                        onConfirm(mutableExcludedScanlators.toSet())
+                        onDismissRequest()
+                    },
+                ) {
+                    Text(text = stringResource(MR.strings.action_ok))
                 }
-            } else {
-                FlowRow {
-                    if (mutableExcludedScanlators.isEmpty()) {
-                        TextButton(onClick = { mutableExcludedScanlators.addAll(availableScanlators) }) {
-                            Text(text = stringResource(MR.strings.action_select_all))
-                        }
-                    } else {
-                        TextButton(onClick = mutableExcludedScanlators::clear) {
-                            Text(text = stringResource(MR.strings.action_reset))
-                        }
+            }
+        },
+        dismissButton = {
+            DialogButton(onClick = onDismissRequest) {
+                Text(text = stringResource(MR.strings.action_cancel))
+            }
+            if (sortedAvailableScanlators.isNotEmpty()) {
+                if (mutableExcludedScanlators.isEmpty()) {
+                    DialogButton(onClick = { mutableExcludedScanlators.addAll(availableScanlators) }) {
+                        Text(text = stringResource(MR.strings.action_select_all))
                     }
-                    Spacer(modifier = Modifier.weight(1f))
-                    TextButton(onClick = onDismissRequest) {
-                        Text(text = stringResource(MR.strings.action_cancel))
-                    }
-                    TextButton(
-                        onClick = {
-                            onConfirm(mutableExcludedScanlators.toSet())
-                            onDismissRequest()
-                        },
-                    ) {
-                        Text(text = stringResource(MR.strings.action_ok))
+                } else {
+                    DialogButton(onClick = mutableExcludedScanlators::clear) {
+                        Text(text = stringResource(MR.strings.action_reset))
                     }
                 }
             }

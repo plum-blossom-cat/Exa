@@ -1,10 +1,10 @@
 package eu.kanade.presentation.updates
 
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.material.AlertDialog
+import tachiyomi.presentation.core.components.material.DialogButton
 import tachiyomi.presentation.core.i18n.stringResource
 
 @Composable
@@ -18,7 +18,7 @@ fun UpdatesDeleteConfirmationDialog(
         },
         onDismissRequest = onDismissRequest,
         confirmButton = {
-            TextButton(onClick = {
+            DialogButton(onClick = {
                 onConfirm()
                 onDismissRequest()
             }) {
@@ -26,7 +26,7 @@ fun UpdatesDeleteConfirmationDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismissRequest) {
+            DialogButton(onClick = onDismissRequest) {
                 Text(text = stringResource(MR.strings.action_cancel))
             }
         },

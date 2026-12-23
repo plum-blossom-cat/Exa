@@ -33,11 +33,8 @@ import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -146,6 +143,7 @@ import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.release.interactor.GetApplicationRelease
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.material.DialogButton
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
@@ -521,13 +519,12 @@ class MainActivity : BaseActivity() {
                         )
                     }
 
-                    HorizontalDivider()
-
-                    Button(
+                    DialogButton(
                         modifier = Modifier
                             .padding(top = MaterialTheme.padding.small)
                             .padding(horizontal = MaterialTheme.padding.medium)
                             .fillMaxWidth(),
+                        prominent = true,
                         onClick = {
                             navigator.push(SupportUsRoute)
                             dismissSupportMessage()
@@ -543,7 +540,6 @@ class MainActivity : BaseActivity() {
                             )
                             Text(
                                 text = stringResource(MR.strings.label_support_us),
-                                color = MaterialTheme.colorScheme.onPrimary,
                             )
                         }
                     }
@@ -553,7 +549,7 @@ class MainActivity : BaseActivity() {
                             .padding(bottom = MaterialTheme.padding.small)
                             .padding(horizontal = MaterialTheme.padding.medium),
                     ) {
-                        OutlinedButton(
+                        DialogButton(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .weight(1f),
@@ -572,7 +568,7 @@ class MainActivity : BaseActivity() {
                                 )
                             }
                         }
-                        OutlinedButton(
+                        DialogButton(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .weight(1f),
