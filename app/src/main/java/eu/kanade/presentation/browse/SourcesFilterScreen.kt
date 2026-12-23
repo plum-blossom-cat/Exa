@@ -3,18 +3,21 @@ package eu.kanade.presentation.browse
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Checkbox
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.browse.components.BaseSourceItem
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import eu.kanade.tachiyomi.ui.browse.source.SourcesFilterViewModel
 import eu.kanade.tachiyomi.util.system.LocaleHelper
+import mihon.presentation.core.glass.GroupedItem
 import tachiyomi.domain.source.model.Source
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
+import tachiyomi.presentation.core.components.material.Checkbox
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.screens.EmptyScreen
@@ -67,25 +70,37 @@ private fun SourcesFilterContent(
                 key = language,
                 contentType = "source-filter-header",
             ) {
-                SourcesFilterHeader(
-                    modifier = Modifier.animateItem(),
-                    language = language,
-                    enabled = enabled,
-                    onClickItem = onClickLanguage,
-                )
+                GroupedItem(
+                    isFirst = true,
+                    isLast = !enabled || sources.isEmpty(),
+                    modifier = Modifier
+                        .animateItem()
+                        .padding(top = 12.dp),
+                ) {
+                    SourcesFilterHeader(
+                        language = language,
+                        enabled = enabled,
+                        onClickItem = onClickLanguage,
+                    )
+                }
             }
             if (enabled) {
-                items(
+                itemsIndexed(
                     items = sources,
-                    key = { "source-filter-${it.key()}" },
-                    contentType = { "source-filter-item" },
-                ) { source ->
-                    SourcesFilterItem(
+                    key = { _, it -> "source-filter-${it.key()}" },
+                    contentType = { _, _ -> "source-filter-item" },
+                ) { index, source ->
+                    GroupedItem(
+                        isFirst = false,
+                        isLast = index == sources.lastIndex,
                         modifier = Modifier.animateItem(),
-                        source = source,
-                        enabled = "${source.id}" !in state.disabledSources,
-                        onClickItem = onClickSource,
-                    )
+                    ) {
+                        SourcesFilterItem(
+                            source = source,
+                            enabled = "${source.id}" !in state.disabledSources,
+                            onClickItem = onClickSource,
+                        )
+                    }
                 }
             }
         }

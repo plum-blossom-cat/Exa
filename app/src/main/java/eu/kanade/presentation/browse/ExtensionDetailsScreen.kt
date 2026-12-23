@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import android.util.DisplayMetrics
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -14,15 +15,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -59,9 +55,14 @@ import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Eyeglasses2
 import mihon.icons.materialsymbols.rounded.Settings
 import mihon.presentation.core.glass.GlassSwitch
+import mihon.presentation.core.glass.GroupedCard
+import mihon.presentation.core.glass.GroupedItem
+import mihon.presentation.core.glass.TonalIconButton
 import tachiyomi.domain.source.model.legacyLang
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
+import tachiyomi.presentation.core.components.material.AlertDialog
+import tachiyomi.presentation.core.components.material.DialogButton
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.stringResource
@@ -170,16 +171,21 @@ private fun ExtensionDetails(
             )
         }
 
-        items(
+        itemsIndexed(
             items = sources,
-            key = { it.source.id },
-        ) { source ->
-            SourceSwitchPreference(
+            key = { _, source -> source.source.id },
+        ) { index, source ->
+            GroupedItem(
+                isFirst = index == 0,
+                isLast = index == sources.lastIndex,
                 modifier = Modifier.animateItem(),
-                source = source,
-                onClickSourcePreferences = onClickSourcePreferences,
-                onClickSource = onClickSource,
-            )
+            ) {
+                SourceSwitchPreference(
+                    source = source,
+                    onClickSourcePreferences = onClickSourcePreferences,
+                    onClickSource = onClickSource,
+                )
+            }
         }
     }
     if (showContentWarning && contentWarning != null) {
@@ -253,6 +259,7 @@ private fun DetailsHeader(
 
             Text(
                 text = extension.name,
+                modifier = Modifier.padding(top = 12.dp),
                 style = MaterialTheme.typography.headlineSmall,
                 textAlign = TextAlign.Center,
             )
@@ -290,11 +297,11 @@ private fun DetailsHeader(
 
         Row(
             modifier = Modifier
+                .padding(horizontal = MaterialTheme.padding.medium, vertical = MaterialTheme.padding.small)
+                .clip(MaterialTheme.shapes.extraLarge)
+                .background(MaterialTheme.colorScheme.surfaceContainer)
                 .fillMaxWidth()
-                .padding(
-                    horizontal = MaterialTheme.padding.medium,
-                    vertical = MaterialTheme.padding.small,
-                ),
+                .padding(MaterialTheme.padding.medium),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -328,10 +335,10 @@ private fun DetailsHeader(
         Row(
             modifier = Modifier
                 .padding(horizontal = MaterialTheme.padding.medium)
-                .padding(top = MaterialTheme.padding.small),
-            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.medium),
+                .padding(top = MaterialTheme.padding.small, bottom = MaterialTheme.padding.medium),
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.small),
         ) {
-            OutlinedButton(
+            DialogButton(
                 modifier = Modifier.weight(1f),
                 onClick = onClickUninstall,
             ) {
@@ -339,34 +346,34 @@ private fun DetailsHeader(
             }
 
             if (onClickAppInfo != null) {
-                Button(
+                DialogButton(
                     modifier = Modifier.weight(1f),
                     onClick = onClickAppInfo,
+                    prominent = true,
                 ) {
                     Text(stringResource(MR.strings.ext_app_info))
                 }
             }
         }
 
-        TextPreferenceWidget(
-            modifier = Modifier.padding(horizontal = MaterialTheme.padding.small),
-            title = stringResource(MR.strings.pref_incognito_mode),
-            subtitle = stringResource(MR.strings.pref_incognito_mode_extension_summary),
-            icon = MaterialSymbols.Rounded.Eyeglasses2,
-            widget = {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    GlassSwitch(
-                        checked = extIncognitoMode,
-                        onCheckedChange = onExtIncognitoChange,
-                        modifier = Modifier.padding(start = TrailingWidgetBuffer),
-                    )
-                }
-            },
-        )
-
-        HorizontalDivider()
+        GroupedCard(modifier = Modifier.padding(bottom = MaterialTheme.padding.medium)) {
+            TextPreferenceWidget(
+                title = stringResource(MR.strings.pref_incognito_mode),
+                subtitle = stringResource(MR.strings.pref_incognito_mode_extension_summary),
+                icon = MaterialSymbols.Rounded.Eyeglasses2,
+                widget = {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        GlassSwitch(
+                            checked = extIncognitoMode,
+                            onCheckedChange = onExtIncognitoChange,
+                            modifier = Modifier.padding(start = TrailingWidgetBuffer),
+                        )
+                    }
+                },
+            )
+        }
     }
 }
 
@@ -437,11 +444,11 @@ private fun SourceSwitchPreference(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (source.source is ConfigurableSource) {
-                    IconButton(onClick = { onClickSourcePreferences(source.source.id) }) {
+                    TonalIconButton(onClick = { onClickSourcePreferences(source.source.id) }) {
                         Icon(
                             imageVector = MaterialSymbols.Rounded.Settings,
                             contentDescription = stringResource(MR.strings.label_settings),
-                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(20.dp),
                         )
                     }
                 }
@@ -474,7 +481,7 @@ private fun ContentWarningDialog(
             Text(text = stringResource(description))
         },
         confirmButton = {
-            TextButton(onClick = onClickConfirm) {
+            DialogButton(onClick = onClickConfirm) {
                 Text(text = stringResource(MR.strings.action_ok))
             }
         },

@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.kyant.shapes.Capsule
 import tachiyomi.presentation.core.components.material.padding
 
 @Composable
@@ -20,7 +21,7 @@ internal fun ExtensionPill(
     Text(
         text = text,
         modifier = modifier
-            .background(color = color.copy(alpha = PILL_BACKGROUND_ALPHA), shape = MaterialTheme.shapes.small)
+            .background(color = color.copy(alpha = PILL_BACKGROUND_ALPHA), shape = Capsule())
             .padding(horizontal = MaterialTheme.padding.small, vertical = 2.dp),
         color = color,
         maxLines = 1,

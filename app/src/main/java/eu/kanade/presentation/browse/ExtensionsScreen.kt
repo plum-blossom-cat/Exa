@@ -2,7 +2,6 @@ package eu.kanade.presentation.browse
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,18 +13,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,9 +26,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -65,9 +58,15 @@ import mihon.icons.materialsymbols.rounded.Public
 import mihon.icons.materialsymbols.rounded.Refresh
 import mihon.icons.materialsymbols.rounded.Settings
 import mihon.icons.materialsymbols.rounded.VerifiedUser
+import mihon.presentation.core.glass.CapsuleButton
+import mihon.presentation.core.glass.GroupedItem
+import mihon.presentation.core.glass.TonalIconButton
 import tachiyomi.core.common.i18n.stringResource
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.FastScrollLazyColumn
+import tachiyomi.presentation.core.components.ListGroupHeader
+import tachiyomi.presentation.core.components.material.AlertDialog
+import tachiyomi.presentation.core.components.material.DialogButton
 import tachiyomi.presentation.core.components.material.PullRefresh
 import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.components.material.topSmallPaddingValues
@@ -183,14 +182,11 @@ private fun ExtensionContent(
                         val action: @Composable RowScope.() -> Unit =
                             if (header.textRes == MR.strings.ext_updates_pending) {
                                 {
-                                    Button(onClick = { onClickUpdateAll() }) {
-                                        Text(
-                                            text = stringResource(MR.strings.ext_update_all),
-                                            style = LocalTextStyle.current.copy(
-                                                color = MaterialTheme.colorScheme.onPrimary,
-                                            ),
-                                        )
-                                    }
+                                    CapsuleButton(
+                                        text = stringResource(MR.strings.ext_update_all),
+                                        onClick = onClickUpdateAll,
+                                        prominent = true,
+                                    )
                                 }
                             } else {
                                 {}
@@ -210,54 +206,59 @@ private fun ExtensionContent(
                 }
             }
 
-            items(
+            itemsIndexed(
                 items = items,
-                contentType = { "item" },
-                key = { it.key },
-            ) { item ->
-                ExtensionItem(
+                contentType = { _, _ -> "item" },
+                key = { _, item -> item.key },
+            ) { index, item ->
+                GroupedItem(
+                    isFirst = index == 0,
+                    isLast = index == items.lastIndex,
                     modifier = Modifier.animateItem(),
-                    item = item,
-                    onClickItem = {
-                        when (it) {
-                            is Extension.Available -> onInstallExtension(it)
-                            is Extension.Loaded -> onOpenExtension(it)
-                            is Extension.NotLoaded -> {
-                                notLoadedState = it
-                            }
-                        }
-                    },
-                    onLongClickItem = onLongClickItem,
-                    onClickItemSecondaryAction = {
-                        when (it) {
-                            is Extension.Available -> onOpenWebView(it)
-                            is Extension.Loaded -> onOpenExtension(it)
-                            is Extension.NotLoaded -> {
-                                notLoadedState = it
-                            }
-                        }
-                    },
-                    onClickItemCancel = onClickItemCancel,
-                    onClickItemAction = {
-                        when (it) {
-                            is Extension.Available -> onInstallExtension(it)
-                            is Extension.Loaded -> {
-                                if (it.hasUpdate) {
-                                    onUpdateExtension(it)
-                                } else {
-                                    onOpenExtension(it)
-                                }
-                            }
-                            is Extension.NotLoaded -> {
-                                if (it.hasUpdate) {
-                                    onUpdateExtension(it)
-                                } else {
+                ) {
+                    ExtensionItem(
+                        item = item,
+                        onClickItem = {
+                            when (it) {
+                                is Extension.Available -> onInstallExtension(it)
+                                is Extension.Loaded -> onOpenExtension(it)
+                                is Extension.NotLoaded -> {
                                     notLoadedState = it
                                 }
                             }
-                        }
-                    },
-                )
+                        },
+                        onLongClickItem = onLongClickItem,
+                        onClickItemSecondaryAction = {
+                            when (it) {
+                                is Extension.Available -> onOpenWebView(it)
+                                is Extension.Loaded -> onOpenExtension(it)
+                                is Extension.NotLoaded -> {
+                                    notLoadedState = it
+                                }
+                            }
+                        },
+                        onClickItemCancel = onClickItemCancel,
+                        onClickItemAction = {
+                            when (it) {
+                                is Extension.Available -> onInstallExtension(it)
+                                is Extension.Loaded -> {
+                                    if (it.hasUpdate) {
+                                        onUpdateExtension(it)
+                                    } else {
+                                        onOpenExtension(it)
+                                    }
+                                }
+                                is Extension.NotLoaded -> {
+                                    if (it.hasUpdate) {
+                                        onUpdateExtension(it)
+                                    } else {
+                                        notLoadedState = it
+                                    }
+                                }
+                            }
+                        },
+                    )
+                }
             }
         }
     }
@@ -344,7 +345,8 @@ private fun ExtensionItemContent(
             text = extension.name,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium,
+            style = MaterialTheme.typography.bodyLarge,
         )
 
         if (store != null) {
@@ -368,13 +370,13 @@ private fun ExtensionItemIcon(
     modifier: Modifier = Modifier,
 ) {
     Box(
-        modifier = modifier.size(48.dp),
+        modifier = modifier.size(44.dp),
         contentAlignment = Alignment.Center,
     ) {
         val idle = installStep.isCompleted()
         if (!idle) {
             CircularProgressIndicator(
-                modifier = Modifier.size(48.dp),
+                modifier = Modifier.size(44.dp),
                 strokeWidth = 2.dp,
             )
         }
@@ -504,8 +506,16 @@ private fun ExtensionItemActions(
             else -> null
         }
         action?.let { (icon, label) ->
-            IconButton(onClick = { onClickItemAction(extension) }) {
-                Icon(imageVector = icon, contentDescription = stringResource(label))
+            if (icon == MaterialSymbols.Rounded.Info) {
+                TonalIconButton(onClick = { onClickItemAction(extension) }) {
+                    Icon(imageVector = icon, contentDescription = stringResource(label))
+                }
+            } else {
+                CapsuleButton(
+                    text = stringResource(label),
+                    onClick = { onClickItemAction(extension) },
+                    prominent = extension is Extension.Installed,
+                )
             }
         }
     }
@@ -531,16 +541,10 @@ private fun ExtensionHeader(
     action: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
-        modifier = modifier.padding(horizontal = MaterialTheme.padding.medium),
+        modifier = modifier.padding(end = MaterialTheme.padding.medium),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = text,
-            modifier = Modifier
-                .padding(vertical = 8.dp)
-                .weight(1f),
-            style = MaterialTheme.typography.header,
-        )
+        ListGroupHeader(text = text, modifier = Modifier.weight(1f))
         action()
     }
 }
@@ -594,27 +598,25 @@ private fun ExtensionNotLoadedDialog(
                     )
 
                     val context = LocalContext.current
-                    TextButton(
+                    CapsuleButton(
+                        text = stringResource(MR.strings.ext_copy_stacktrace),
                         onClick = {
                             context.copyToClipboard(
                                 label = context.stringResource(MR.strings.ext_copy_stacktrace),
                                 content = reason.stackTrace,
                             )
                         },
-                        contentPadding = PaddingValues(0.dp),
-                    ) {
-                        Text(text = stringResource(MR.strings.ext_copy_stacktrace))
-                    }
+                    )
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismissRequest) {
+            DialogButton(onClick = onDismissRequest) {
                 Text(text = stringResource(MR.strings.action_ok))
             }
         },
         dismissButton = {
-            TextButton(onClick = onClickUninstall) {
+            DialogButton(onClick = onClickUninstall) {
                 Text(text = stringResource(MR.strings.ext_uninstall))
             }
         },
@@ -636,12 +638,12 @@ private fun ExtensionTrustDialog(
             Text(text = stringResource(MR.strings.untrusted_extension_message))
         },
         confirmButton = {
-            TextButton(onClick = onClickConfirm) {
+            DialogButton(onClick = onClickConfirm) {
                 Text(text = stringResource(MR.strings.ext_trust))
             }
         },
         dismissButton = {
-            TextButton(onClick = onClickDismiss) {
+            DialogButton(onClick = onClickDismiss) {
                 Text(text = stringResource(MR.strings.ext_uninstall))
             }
         },
@@ -661,7 +663,7 @@ fun UnsupportedExtensionDialog(
             Text(text = stringResource(MR.strings.ext_unsupported_install_message))
         },
         confirmButton = {
-            TextButton(onClick = onDismissRequest) {
+            DialogButton(onClick = onDismissRequest) {
                 Text(text = stringResource(MR.strings.action_ok))
             }
         },
@@ -704,7 +706,7 @@ fun PrivateExtensionUninstallDialog(
             }
         },
         confirmButton = {
-            Button(
+            DialogButton(
                 onClick = {
                     onConfirm()
                     onDismissRequest()
@@ -714,12 +716,7 @@ fun PrivateExtensionUninstallDialog(
             }
         },
         dismissButton = {
-            OutlinedButton(
-                onClick = onDismissRequest,
-                colors = ButtonDefaults.outlinedButtonColors(
-                    contentColor = MaterialTheme.colorScheme.primary,
-                ),
-            ) {
+            DialogButton(onClick = onDismissRequest) {
                 Text(text = stringResource(MR.strings.action_cancel))
             }
         },

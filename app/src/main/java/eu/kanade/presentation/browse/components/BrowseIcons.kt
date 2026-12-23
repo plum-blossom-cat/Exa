@@ -77,7 +77,7 @@ fun ExtensionIcon(
                 placeholder = ColorPainter(Color(0x1F888888)),
                 error = rememberResourceBitmapPainter(id = R.drawable.cover_error),
                 modifier = modifier
-                    .clip(MaterialTheme.shapes.extraSmall),
+                    .clip(MaterialTheme.shapes.small),
             )
         }
         is Extension.Loaded -> {
@@ -87,7 +87,7 @@ fun ExtensionIcon(
                 contentDescription = null,
                 placeholder = defaultIcon,
                 error = defaultIcon,
-                modifier = modifier,
+                modifier = modifier.clip(MaterialTheme.shapes.small),
             )
         }
         is Extension.NotLoaded -> Image(
