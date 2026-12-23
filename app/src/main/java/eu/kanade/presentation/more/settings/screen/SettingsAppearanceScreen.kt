@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLocale
+import com.kyant.backdrop.isRenderEffectSupported
 import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.domain.ui.model.TabletUiMode
 import eu.kanade.domain.ui.model.ThemeMode
@@ -23,6 +24,7 @@ import kotlinx.serialization.Serializable
 import mihon.app.di.appGraph
 import mihon.core.navigation.AppLanguageRoute
 import mihon.core.navigation.LocalNavigator
+import mihon.presentation.glass.GlassStyle
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.collectAsState
@@ -42,6 +44,7 @@ data object SettingsAppearanceScreen : SearchableSettings {
 
         return listOf(
             getThemeGroup(uiPreferences = uiPreferences),
+            getGlassGroup(uiPreferences = uiPreferences),
             getDisplayGroup(uiPreferences = uiPreferences),
         )
     }
@@ -82,6 +85,45 @@ data object SettingsAppearanceScreen : SearchableSettings {
                     preference = amoledPref,
                     title = stringResource(MR.strings.pref_dark_theme_pure_black),
                     visible = themeMode != ThemeMode.LIGHT,
+                ),
+            ),
+        )
+    }
+
+    @Composable
+    private fun getGlassGroup(
+        uiPreferences: UiPreferences,
+    ): Preference.PreferenceGroup {
+        val material by uiPreferences.glassMaterial.collectAsState()
+        val isTranslucent = GlassStyle(material = material).isTranslucent
+
+        return Preference.PreferenceGroup(
+            title = stringResource(MR.strings.pref_category_glass),
+            preferenceItems = listOf(
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.glassMaterial,
+                    entries = mapOf(
+                        GlassStyle.Material.LIQUID to stringResource(MR.strings.pref_glass_material_liquid),
+                        GlassStyle.Material.FROSTED to stringResource(MR.strings.pref_glass_material_frosted),
+                        GlassStyle.Material.SOLID to stringResource(MR.strings.pref_glass_material_solid),
+                    ),
+                    title = stringResource(MR.strings.pref_glass_material),
+                    subtitle = stringResource(MR.strings.pref_glass_material_summary),
+                    visible = isRenderEffectSupported(),
+                ),
+                Preference.PreferenceItem.SliderPreference(
+                    preference = uiPreferences.glassBlur,
+                    title = stringResource(MR.strings.pref_glass_blur),
+                    valueText = { "$it dp" },
+                    valueRange = 0..24,
+                    visible = isTranslucent,
+                ),
+                Preference.PreferenceItem.SliderPreference(
+                    preference = uiPreferences.glassOpacity,
+                    title = stringResource(MR.strings.pref_glass_opacity),
+                    valueText = { "$it%" },
+                    valueRange = 10..90 step 5,
+                    visible = isTranslucent,
                 ),
             ),
         )

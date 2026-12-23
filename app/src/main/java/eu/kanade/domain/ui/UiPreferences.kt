@@ -11,6 +11,7 @@ import eu.kanade.domain.ui.model.TimeFormat
 import eu.kanade.tachiyomi.util.system.DeviceUtil
 import eu.kanade.tachiyomi.util.system.isDynamicColorAvailable
 import logcat.LogPriority
+import mihon.presentation.glass.GlassStyle
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.getEnum
@@ -38,6 +39,17 @@ class UiPreferences(
     )
 
     val themeDarkAmoled: Preference<Boolean> = preferenceStore.getBoolean("pref_theme_dark_amoled_key", false)
+
+    val glassMaterial: Preference<GlassStyle.Material> = preferenceStore.getEnum(
+        "pref_glass_material",
+        GlassStyle.Material.LIQUID,
+    )
+
+    /** In dp. */
+    val glassBlur: Preference<Int> = preferenceStore.getInt("pref_glass_blur", 6)
+
+    /** In percent. */
+    val glassOpacity: Preference<Int> = preferenceStore.getInt("pref_glass_opacity", 45)
 
     val relativeTime: Preference<Boolean> = preferenceStore.getBoolean("relative_time_v2", true)
 
