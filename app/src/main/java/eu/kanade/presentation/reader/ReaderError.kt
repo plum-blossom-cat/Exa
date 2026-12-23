@@ -6,7 +6,6 @@ import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -17,6 +16,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import tachiyomi.i18n.MR
+import tachiyomi.presentation.core.components.material.DialogButton
 import tachiyomi.presentation.core.i18n.stringResource
 
 /**
@@ -44,11 +44,11 @@ fun ReaderError(
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,
         )
-        Button(onClick = onRetry, modifier = buttonModifier) {
+        DialogButton(onClick = onRetry, modifier = buttonModifier, prominent = true) {
             Text(stringResource(MR.strings.action_retry))
         }
         if (onOpenInWebView != null) {
-            Button(onClick = onOpenInWebView, modifier = buttonModifier) {
+            DialogButton(onClick = onOpenInWebView, modifier = buttonModifier) {
                 Text(stringResource(MR.strings.action_open_in_web_view))
             }
         }
