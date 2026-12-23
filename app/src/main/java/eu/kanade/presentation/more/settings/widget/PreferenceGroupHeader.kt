@@ -21,9 +21,9 @@ fun PreferenceGroupHeader(title: String, highlighted: Boolean = false) {
     ) {
         Text(
             text = title,
-            color = MaterialTheme.colorScheme.secondary,
-            modifier = Modifier.padding(horizontal = PrefsHorizontalPadding),
-            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = PrefsHorizontalPadding * 2),
+            style = MaterialTheme.typography.labelLarge,
         )
     }
 }

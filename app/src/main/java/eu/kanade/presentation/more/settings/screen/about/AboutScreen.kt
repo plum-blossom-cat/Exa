@@ -53,6 +53,7 @@ import mihon.icons.simpleicons.Github
 import mihon.icons.simpleicons.Reddit
 import mihon.icons.simpleicons.SimpleIcons
 import mihon.icons.simpleicons.X
+import mihon.presentation.core.glass.GroupedItem
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.domain.release.interactor.GetApplicationRelease
@@ -97,80 +98,90 @@ fun AboutScreen() {
             }
 
             item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.version),
-                    // Keyed on the system 12/24h setting, which can change while the app is backgrounded.
-                    // Date/time prefs only change in Appearance, which recreates this screen on return.
-                    subtitle = remember(is24HourSystem) {
-                        getVersionName(buildTime = getFormattedBuildTime(context))
-                    },
-                    onPreferenceClick = {
-                        val deviceInfo = crashLogUtil.getDebugInfo()
-                        context.copyToClipboard("Debug information", deviceInfo)
-                    },
-                )
+                GroupedItem(isFirst = true, isLast = false) {
+                    TextPreferenceWidget(
+                        title = stringResource(MR.strings.version),
+                        // Keyed on the system 12/24h setting, which can change while the app is backgrounded.
+                        // Date/time prefs only change in Appearance, which recreates this screen on return.
+                        subtitle = remember(is24HourSystem) {
+                            getVersionName(buildTime = getFormattedBuildTime(context))
+                        },
+                        onPreferenceClick = {
+                            val deviceInfo = crashLogUtil.getDebugInfo()
+                            context.copyToClipboard("Debug information", deviceInfo)
+                        },
+                    )
+                }
             }
 
             if (updaterEnabled) {
                 item {
-                    TextPreferenceWidget(
-                        title = stringResource(MR.strings.check_for_updates),
-                        widget = {
-                            AnimatedVisibility(visible = isCheckingUpdates) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(28.dp),
-                                    strokeWidth = 3.dp,
-                                )
-                            }
-                        },
-                        onPreferenceClick = {
-                            if (!isCheckingUpdates) {
-                                scope.launch {
-                                    isCheckingUpdates = true
-
-                                    checkVersion(
-                                        context = context,
-                                        onAvailableUpdate = { result ->
-                                            val updateRoute = NewUpdateRoute(
-                                                versionName = result.release.version,
-                                                changelogInfo = result.release.info,
-                                                releaseLink = result.release.releaseLink,
-                                                downloadLink = result.release.downloadLink,
-                                            )
-                                            navigator.push(updateRoute)
-                                        },
-                                        onFinish = {
-                                            isCheckingUpdates = false
-                                        },
+                    GroupedItem(isFirst = false, isLast = false) {
+                        TextPreferenceWidget(
+                            title = stringResource(MR.strings.check_for_updates),
+                            widget = {
+                                AnimatedVisibility(visible = isCheckingUpdates) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(28.dp),
+                                        strokeWidth = 3.dp,
                                     )
                                 }
-                            }
-                        },
-                    )
+                            },
+                            onPreferenceClick = {
+                                if (!isCheckingUpdates) {
+                                    scope.launch {
+                                        isCheckingUpdates = true
+
+                                        checkVersion(
+                                            context = context,
+                                            onAvailableUpdate = { result ->
+                                                val updateRoute = NewUpdateRoute(
+                                                    versionName = result.release.version,
+                                                    changelogInfo = result.release.info,
+                                                    releaseLink = result.release.releaseLink,
+                                                    downloadLink = result.release.downloadLink,
+                                                )
+                                                navigator.push(updateRoute)
+                                            },
+                                            onFinish = {
+                                                isCheckingUpdates = false
+                                            },
+                                        )
+                                    }
+                                }
+                            },
+                        )
+                    }
                 }
             }
 
             if (!BuildConfig.DEBUG) {
                 item {
+                    GroupedItem(isFirst = false, isLast = false) {
+                        TextPreferenceWidget(
+                            title = stringResource(MR.strings.whats_new),
+                            onPreferenceClick = { uriHandler.openUri(RELEASE_URL) },
+                        )
+                    }
+                }
+            }
+
+            item {
+                GroupedItem(isFirst = false, isLast = false) {
                     TextPreferenceWidget(
-                        title = stringResource(MR.strings.whats_new),
-                        onPreferenceClick = { uriHandler.openUri(RELEASE_URL) },
+                        title = stringResource(MR.strings.licenses),
+                        onPreferenceClick = { navigator.push(OpenSourceLicensesRoute) },
                     )
                 }
             }
 
             item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.licenses),
-                    onPreferenceClick = { navigator.push(OpenSourceLicensesRoute) },
-                )
-            }
-
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.privacy_policy),
-                    onPreferenceClick = { uriHandler.openUri("https://mihon.app/privacy/") },
-                )
+                GroupedItem(isFirst = false, isLast = true) {
+                    TextPreferenceWidget(
+                        title = stringResource(MR.strings.privacy_policy),
+                        onPreferenceClick = { uriHandler.openUri("https://mihon.app/privacy/") },
+                    )
+                }
             }
 
             item {

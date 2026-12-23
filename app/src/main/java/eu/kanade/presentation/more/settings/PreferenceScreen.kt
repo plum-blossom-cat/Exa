@@ -4,7 +4,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -14,6 +15,7 @@ import androidx.compose.ui.util.fastForEachIndexed
 import eu.kanade.presentation.more.settings.screen.SearchableSettings
 import eu.kanade.presentation.more.settings.widget.PreferenceGroupHeader
 import kotlinx.coroutines.delay
+import mihon.presentation.core.glass.GroupedItem
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import kotlin.time.Duration.Companion.seconds
 
@@ -60,12 +62,7 @@ fun PreferenceScreen(
                             )
                         }
                     }
-                    items(preference.preferenceItems) { item ->
-                        PreferenceItem(
-                            item = item,
-                            highlightKey = highlightKey,
-                        )
-                    }
+                    groupedPreferenceItems(preference.preferenceItems, highlightKey)
                     item {
                         if (i < items.lastIndex) {
                             Spacer(modifier = Modifier.height(12.dp))
@@ -74,13 +71,36 @@ fun PreferenceScreen(
                 }
 
                 // Create Preference Item
-                is Preference.PreferenceItem<*, *> -> item {
-                    PreferenceItem(
-                        item = preference,
-                        highlightKey = highlightKey,
+                is Preference.PreferenceItem<*, *> -> {
+                    if (items.getOrNull(i - 1) is Preference.PreferenceItem<*, *>) return@fastForEachIndexed
+                    // Ungrouped items in a row share a card
+                    groupedPreferenceItems(
+                        items.drop(i).takeWhile { it is Preference.PreferenceItem<*, *> }
+                            .filterIsInstance<Preference.PreferenceItem<*, *>>(),
+                        highlightKey,
                     )
                 }
             }
+        }
+    }
+}
+
+private fun LazyListScope.groupedPreferenceItems(
+    items: List<Preference.PreferenceItem<*, *>>,
+    highlightKey: String?,
+) {
+    val first = items.indexOfFirst { it.visible }
+    val last = items.indexOfLast { it.visible }
+    itemsIndexed(items) { index, item ->
+        GroupedItem(
+            isFirst = index == first,
+            isLast = index == last,
+            showDivider = item.visible && index != last,
+        ) {
+            PreferenceItem(
+                item = item,
+                highlightKey = highlightKey,
+            )
         }
     }
 }
