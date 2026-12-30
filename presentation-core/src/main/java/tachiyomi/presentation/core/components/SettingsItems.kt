@@ -339,7 +339,7 @@ fun SelectItem(
                     expanded = expanded,
                 )
             },
-            colors = ExposedDropdownMenuDefaults.textFieldColors(),
+            colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
         )
 
         ExposedDropdownMenu(
@@ -349,7 +349,7 @@ fun SelectItem(
         ) {
             options.forEachIndexed { index, text ->
                 DropdownMenuItem(
-                    text = { Text(text.toString()) },
+                    text = { Text(text = text.toString(), style = MaterialTheme.typography.bodyLarge) },
                     onClick = {
                         onSelect(index)
                         expanded = false

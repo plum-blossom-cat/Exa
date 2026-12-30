@@ -8,6 +8,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +25,7 @@ import mihon.icons.materialsymbols.rounded.Check
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import androidx.compose.material3.DropdownMenu as ComposeDropdownMenu
+import androidx.compose.material3.DropdownMenuItem as MaterialDropdownMenuItem
 
 private val MenuShape = RoundedRectangle(20.dp)
 
@@ -51,6 +53,26 @@ fun DropdownMenu(
         shape = MenuShape,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         content = content,
+    )
+}
+
+/** Material's menu item with the text of a list instead of the bolder one of a button. */
+@Composable
+fun DropdownMenuItem(
+    text: @Composable () -> Unit,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    leadingIcon: @Composable (() -> Unit)? = null,
+    trailingIcon: @Composable (() -> Unit)? = null,
+    enabled: Boolean = true,
+) {
+    MaterialDropdownMenuItem(
+        text = { ProvideTextStyle(MaterialTheme.typography.bodyLarge, text) },
+        onClick = onClick,
+        modifier = modifier,
+        leadingIcon = leadingIcon,
+        trailingIcon = trailingIcon,
+        enabled = enabled,
     )
 }
 
