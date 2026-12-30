@@ -333,14 +333,10 @@ private fun MangaScreenSmallImpl(
             }
             val isFABVisible = state.hasUnreadChapters && !isAnySelected && !isHeaderVisible
             SmallExtendedFloatingActionButton(
-                text = {
-                    Text(
-                        text = stringResource(
-                            if (state.hasReadChapters) MR.strings.action_resume else MR.strings.action_start,
-                        ),
-                    )
-                },
-                icon = { Icon(imageVector = MaterialSymbols.RoundedFilled.PlayArrow, contentDescription = null) },
+                text = stringResource(
+                    if (state.hasReadChapters) MR.strings.action_resume else MR.strings.action_start,
+                ),
+                icon = MaterialSymbols.RoundedFilled.PlayArrow,
                 onClick = onContinueReading,
                 expanded = chapterListState.shouldExpandFAB(),
                 modifier = Modifier.animateFloatingActionButton(
@@ -558,14 +554,10 @@ fun MangaScreenLargeImpl(
         floatingActionButton = {
             val isFABVisible = state.hasUnreadChapters && !isAnySelected
             SmallExtendedFloatingActionButton(
-                text = {
-                    Text(
-                        text = stringResource(
-                            if (state.hasReadChapters) MR.strings.action_resume else MR.strings.action_start,
-                        ),
-                    )
-                },
-                icon = { Icon(imageVector = MaterialSymbols.RoundedFilled.PlayArrow, contentDescription = null) },
+                text = stringResource(
+                    if (state.hasReadChapters) MR.strings.action_resume else MR.strings.action_start,
+                ),
+                icon = MaterialSymbols.RoundedFilled.PlayArrow,
                 onClick = onContinueReading,
                 expanded = chapterListState.shouldExpandFAB(),
                 modifier = Modifier.animateFloatingActionButton(

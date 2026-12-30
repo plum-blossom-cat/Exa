@@ -74,8 +74,8 @@ fun MigrateSourceSearchScreen(
         },
         floatingActionButton = {
             SmallExtendedFloatingActionButton(
-                text = { Text(text = stringResource(MR.strings.action_filter)) },
-                icon = { Icon(MaterialSymbols.Rounded.FilterList, contentDescription = null) },
+                text = stringResource(MR.strings.action_filter),
+                icon = MaterialSymbols.Rounded.FilterList,
                 onClick = viewModel::openFilterSheet,
                 modifier = Modifier.animateFloatingActionButton(
                     visible = state.filters.isNotEmpty(),

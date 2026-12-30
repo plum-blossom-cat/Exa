@@ -146,10 +146,8 @@ fun MigrationConfigScreen(mangaIds: List<Long>) {
         },
         floatingActionButton = {
             SmallExtendedFloatingActionButton(
-                text = { Text(text = stringResource(MR.strings.migrationConfigScreen_continueButtonText)) },
-                icon = {
-                    Icon(imageVector = MaterialSymbols.AutoMirroredRounded.ArrowForward, contentDescription = null)
-                },
+                text = stringResource(MR.strings.migrationConfigScreen_continueButtonText),
+                icon = MaterialSymbols.AutoMirroredRounded.ArrowForward,
                 onClick = {
                     viewModel.saveSources()
                     continueMigration(openSheet = true, extraSearchQuery = null)
