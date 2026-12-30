@@ -53,7 +53,7 @@ private val defaultContent: @Composable RowScope.(Source, String?) -> Unit = { s
     ) {
         Text(
             text = source.name,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             fontWeight = FontWeight.SemiBold,
             style = MaterialTheme.typography.bodyLarge,

@@ -15,10 +15,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.max
+import androidx.compose.ui.unit.sp
 import com.kyant.backdrop.Backdrop
 import com.kyant.shapes.Capsule
 import com.kyant.shapes.RoundedRectangle
@@ -32,7 +36,10 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.secondaryItemAlpha
 
-val ContinueReadingBarHeight = 56.dp
+/** Grows with the user's font size to keep fitting both lines of text. */
+val ContinueReadingBarHeight: Dp
+    @Composable
+    get() = with(LocalDensity.current) { max(56.dp, 20.sp.toDp() + 16.sp.toDp() + 16.dp) }
 
 /** The last read entry on a strip of glass, one tap away from its next page. */
 @Composable
