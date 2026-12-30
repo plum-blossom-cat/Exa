@@ -1,8 +1,6 @@
 package eu.kanade.presentation.category.components
 
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import mihon.icons.materialsymbols.MaterialSymbols
