@@ -1,74 +1,76 @@
 <div align="center">
 
-<a href="https://mihon.app">
-    <img src="./.github/assets/logo.png" alt="Mihon logo" title="Mihon logo" width="80"/>
-</a>
+<img src="./.github/assets/logo.png" alt="Exa logo" width="80"/>
 
-# Mihon [App](#)
+# Exa
 
-### Full-featured reader
-Discover and read manga, webtoons, comics, and more – easier than ever on your Android device.
+### A manga reader with a liquid glass look
+Discover and read manga, webtoons, comics and more on your Android device.
 
-[![Discord server](https://img.shields.io/discord/1195734228319617024.svg?label=&labelColor=6A7EC2&color=7389D8&logo=discord&logoColor=FFFFFF)](https://discord.gg/mihon)
-[![GitHub downloads](https://img.shields.io/github/downloads/mihonapp/mihon/total?label=downloads&labelColor=27303D&color=0D1117&logo=github&logoColor=FFFFFF&style=flat)](https://mihon.app/download)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0066CC)](./LICENSE)
+[![Based on Mihon](https://img.shields.io/badge/based%20on-Mihon-0066CC)](https://github.com/mihonapp/mihon)
 
-[![CI](https://img.shields.io/github/actions/workflow/status/mihonapp/mihon/build.yml?labelColor=27303D)](https://github.com/mihonapp/mihon/actions/workflows/build_push.yml)
-[![License: Apache-2.0](https://img.shields.io/github/license/mihonapp/mihon?labelColor=27303D&color=0877d2)](/LICENSE)
-[![Translation status](https://img.shields.io/weblate/progress/mihon?labelColor=27303D&color=946300)](https://hosted.weblate.org/engage/mihon/)
-
-## Download
-
-[![Mihon Stable](https://img.shields.io/github/release/mihonapp/mihon.svg?maxAge=3600&label=Stable&labelColor=06599d&color=043b69)](https://mihon.app/download)
-[![Mihon Beta](https://img.shields.io/github/v/release/mihonapp/mihon-preview.svg?maxAge=3600&label=Beta&labelColor=2c2c47&color=1c1c39)](https://mihon.app/download)
-
-*Requires Android 8.0 or higher.*
-
-## Features
-
-<div align="left">
-
-* Local reading of content.
-* A configurable reader with multiple viewers, reading directions and other settings.
-* Tracker support: [MangaBaka](https://mangabaka.org), [MyAnimeList](https://myanimelist.net/), [AniList](https://anilist.co/), [Kitsu](https://kitsu.app/), [MangaUpdates](https://mangaupdates.com), [Shikimori](https://shikimori.one), [Bangumi](https://bgm.tv/), and [Hikka](https://hikka.io/) support.
-* Categories to organize your library.
-* Light and dark themes.
-* Schedule updating your library for new chapters.
-* Create backups locally to read offline or to your desired cloud service.
-* Plus much more...
+<img src="./.github/assets/screenshots.jpg" alt="Manga details, library, browse, filters, reader and calendar in light and dark" width="800"/>
 
 </div>
 
-## Contributing
+Exa takes everything [Mihon](https://github.com/mihonapp/mihon) can do and gives it a new interface. It is an independent
+project: it isn't made, endorsed or supported by the Mihon team.
 
-[Code of conduct](./CODE_OF_CONDUCT.md) · [Contributing guide](./CONTRIBUTING.md)
+## Features
 
-Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
+What Exa adds:
 
-Before reporting a new issue, take a look at the [FAQ](https://mihon.app/docs/faq/general), the [changelog](https://mihon.app/changelogs/) and the already opened [issues](https://github.com/mihonapp/mihon/issues); if you got any questions, join our [Discord server](https://discord.gg/mihon).
+* Floating glass bars and buttons, with a choice of liquid, frosted or solid glass
+* Manga details with an edge to edge cover that sets the colors of the page
+* A redesigned chapter list, library, browse, updates, history, reader menu and settings
+* A bar above the tabs to continue the last chapter with one tap
 
+What comes from Mihon:
 
-### Repositories
+* A configurable reader with several viewers, reading directions and other settings
+* Reading from extensions and from local files, with downloads for reading offline
+* Tracking with [MangaBaka](https://mangabaka.org), [MyAnimeList](https://myanimelist.net/), [AniList](https://anilist.co/),
+  [Kitsu](https://kitsu.app/), [MangaUpdates](https://mangaupdates.com), [Shikimori](https://shikimori.one),
+  [Bangumi](https://bgm.tv/) and [Hikka](https://hikka.io/)
+* Categories, scheduled library updates, light and dark themes, and backups
 
-[![mihonapp/website - GitHub](https://github-stats-extended.vercel.app/api/pin/?username=mihonapp&repo=website&bg_color=161B22&text_color=c9d1d9&title_color=0877d2&icon_color=0877d2&border_radius=8&hide_border=true&description_lines_count=2)](https://github.com/mihonapp/website/)
-[![mihonapp/bitmap.kt - GitHub](https://github-stats-extended.vercel.app/api/pin/?username=mihonapp&repo=bitmap.kt&bg_color=161B22&text_color=c9d1d9&title_color=0877d2&icon_color=0877d2&border_radius=8&hide_border=true&description_lines_count=2)](https://github.com/mihonapp/bitmap.kt/)
+Exa requires Android 8.0 or higher. The full glass effect needs Android 13; older versions get a simpler look. It installs
+next to Mihon, and can restore a Mihon backup.
 
-### Credits
+## Building
 
-Thank you to all the people who have contributed!
+You need JDK 21 or higher and the Android SDK.
 
-<a href="https://github.com/mihonapp/mihon/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=mihonapp/mihon" alt="Mihon app contributors" title="Mihon app contributors" width="800"/>
-</a>
+```
+./gradlew assembleRelease
+```
 
-### Disclaimer
+The APKs end up in `app/build/outputs/apk/release`. See the [contributing guide](./CONTRIBUTING.md) before sending changes.
 
-The developer(s) of this application does not have any affiliation with the content providers available, and this application hosts zero content.
+## Credits
 
-### License
+* **[Mihon](https://github.com/mihonapp/mihon)**, by the Mihon Open Source Project and
+  [its contributors](https://github.com/mihonapp/mihon/graphs/contributors), is the app Exa is built on. This repository keeps
+  its full commit history. If you enjoy Exa, consider [supporting Mihon](https://opencollective.com/mihon/contribute).
+* **Tachiyomi**, started by Javier Tomás, is the app Mihon continues.
+* **[Square](https://github.com/Lelonio/Square)** inspired the liquid glass design. Exa contains none of its code.
+* **[Backdrop](https://github.com/Kyant0/AndroidLiquidGlass)** and Shapes, by Kyant, draw the glass.
+* **[Inter](https://github.com/rsms/inter)**, by The Inter Project Authors, is the typeface, under the SIL Open Font License 1.1.
+
+The licenses of all libraries are listed in the app under More → About → Open source licenses.
+
+## Disclaimer
+
+The developers of this application do not have any affiliation with the content providers available, and this application
+hosts zero content.
+
+## License
 
 <pre>
 Copyright © 2015 Javier Tomás
 Copyright © 2024 Mihon Open Source Project
+Copyright © 2026 Exa contributors
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -82,5 +84,3 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 </pre>
-
-</div>
