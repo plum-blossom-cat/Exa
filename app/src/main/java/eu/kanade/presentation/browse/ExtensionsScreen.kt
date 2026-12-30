@@ -165,9 +165,7 @@ private fun ExtensionContent(
             item(key = "extension-permissions-warning") {
                 WarningBanner(
                     textRes = MR.strings.ext_permission_install_apps_warning,
-                    modifier = Modifier.clickable {
-                        context.launchRequestPackageInstallsPermission()
-                    },
+                    onClick = { context.launchRequestPackageInstallsPermission() },
                 )
             }
         }
@@ -489,7 +487,7 @@ private fun ExtensionItemActions(
             }
         }
         secondaryAction?.let { (icon, label) ->
-            IconButton(onClick = { onClickItemSecondaryAction(extension) }) {
+            TonalIconButton(onClick = { onClickItemSecondaryAction(extension) }) {
                 Icon(imageVector = icon, contentDescription = stringResource(label))
             }
         }
@@ -545,7 +543,8 @@ private fun ExtensionHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ListGroupHeader(text = text, modifier = Modifier.weight(1f))
-        action()
+        // Lines up with the text, which has more space above it than below
+        Row(modifier = Modifier.padding(top = 12.dp)) { action() }
     }
 }
 

@@ -309,20 +309,14 @@ fun WebViewScreenContent(
                     )
 
                     if (showCloudflareHelp) {
-                        Surface(
-                            modifier = Modifier.padding(8.dp),
-                        ) {
-                            WarningBanner(
-                                textRes = MR.strings.information_cloudflare_help,
-                                modifier = Modifier
-                                    .clip(MaterialTheme.shapes.small)
-                                    .clickable {
-                                        uriHandler.openUri(
-                                            "https://mihon.app/docs/guides/troubleshooting/#cloudflare",
-                                        )
-                                    },
-                            )
-                        }
+                        WarningBanner(
+                            textRes = MR.strings.information_cloudflare_help,
+                            onClick = {
+                                uriHandler.openUri(
+                                    "https://mihon.app/docs/guides/troubleshooting/#cloudflare",
+                                )
+                            },
+                        )
                     }
                 }
                 when (val loadingState = currentWindow.state.loadingState) {

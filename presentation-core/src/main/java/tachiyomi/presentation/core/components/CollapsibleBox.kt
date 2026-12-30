@@ -34,7 +34,7 @@ fun CollapsibleBox(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { expanded = !expanded }
-                .padding(horizontal = 24.dp, vertical = 12.dp),
+                .padding(horizontal = SettingsItemsPaddings.Horizontal, vertical = 12.dp),
         ) {
             Text(
                 text = heading,

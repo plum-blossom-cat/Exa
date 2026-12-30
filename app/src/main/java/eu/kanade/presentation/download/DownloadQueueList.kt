@@ -295,7 +295,10 @@ private fun ReorderableCollectionItemScope.DownloadQueueHeader(
                 text = "${section.name} (${section.downloads.size})",
                 modifier = Modifier.weight(1f),
             )
-            DragHandle(onDragStarted = onDragStarted, onDragStopped = onDragStopped)
+            // Lines up with the text, which has more space above it than below
+            Box(modifier = Modifier.padding(top = 12.dp)) {
+                DragHandle(onDragStarted = onDragStarted, onDragStopped = onDragStopped)
+            }
         }
     }
 }

@@ -112,8 +112,10 @@ fun MangaHero(
                         drawContent()
                         drawRect(
                             Brush.verticalGradient(
-                                0f to background.copy(alpha = 0.4f),
-                                0.18f to Color.Transparent,
+                                // Keeps the status bar legible on any cover
+                                0f to background.copy(alpha = 0.7f),
+                                0.08f to background.copy(alpha = 0.5f),
+                                0.22f to Color.Transparent,
                                 0.5f to Color.Transparent,
                                 0.8f to background.copy(alpha = 0.8f),
                                 1f to background,
