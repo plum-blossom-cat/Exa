@@ -43,6 +43,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -94,8 +95,14 @@ fun SettingsGroup(
                 style = MaterialTheme.typography.labelLarge,
             )
         }
+        val colorScheme = MaterialTheme.colorScheme
         GroupedCard(
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.06f),
+            // Lifts off a dark sheet and stays paper white on a light one
+            color = if (colorScheme.background.luminance() < 0.5f) {
+                colorScheme.onSurface.copy(alpha = 0.06f)
+            } else {
+                colorScheme.surfaceContainerLowest
+            },
             content = content,
         )
     }

@@ -62,6 +62,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Show covers in the download queue
 - Show the share of read chapters in statistics
 - Use the Inter typeface across the app
+- Use neutral colors with a single blue accent in the Default theme, and use it instead of Dynamic unless a theme was picked
 - Use the theme's accent color for the main button, selected options and active filters
 
 ### Improved

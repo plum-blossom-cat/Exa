@@ -33,7 +33,6 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaul
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
-import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
@@ -188,8 +187,7 @@ fun HomeScreen() {
         NavigationSuiteScaffold(
             navigationSuiteType = NavigationSuiteType.NavigationRail,
             navigationSuiteColors = NavigationSuiteDefaults.colors(
-                navigationRailContainerColor = MaterialTheme.colorScheme
-                    .surfaceColorAtElevation(3.dp),
+                navigationRailContainerColor = MaterialTheme.colorScheme.surfaceContainer,
             ),
             navigationItemVerticalArrangement = Arrangement.Center,
             navigationItems = {
