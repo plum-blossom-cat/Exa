@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
+import eu.kanade.tachiyomi.data.updater.GITHUB_URL
 import eu.kanade.tachiyomi.ui.more.DownloadQueueState
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.automirroredrounded.Help
@@ -41,7 +42,6 @@ fun MoreScreen(
     onClickStats: () -> Unit,
     onClickDataAndStorage: () -> Unit,
     onClickSettings: () -> Unit,
-    onClickSupport: () -> Unit,
     onClickAbout: () -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current
@@ -153,7 +153,7 @@ fun MoreScreen(
                     TextPreferenceWidget(
                         title = stringResource(MR.strings.label_support_us),
                         icon = MaterialSymbols.RoundedFilled.VolunteerActivism,
-                        onPreferenceClick = onClickSupport,
+                        onPreferenceClick = { uriHandler.openUri(GITHUB_URL) },
                     )
                 }
             }

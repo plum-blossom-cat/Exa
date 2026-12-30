@@ -65,6 +65,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Use neutral colors with a single blue accent in the Default theme, and use it instead of Dynamic unless a theme was picked
 - Show titles below covers instead of over them by default, in the library and while browsing
 - Use the theme's accent color for the main button, selected options and active filters
+- Link to Exa's GitHub page instead of Mihon's website and social accounts, and credit Mihon in About
 
 ### Improved
 - Download the page being read first in online chapters ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))

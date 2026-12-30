@@ -37,6 +37,7 @@ class AppUpdateChecker(
 }
 
 const val GITHUB_REPO = "plum-blossom-cat/Exa"
+const val GITHUB_URL = "https://github.com/$GITHUB_REPO"
 
 val RELEASE_TAG: String by lazy {
     if (isNightlyBuildType) {
@@ -46,4 +47,4 @@ val RELEASE_TAG: String by lazy {
     }
 }
 
-val RELEASE_URL = "https://github.com/$GITHUB_REPO/releases/tag/$RELEASE_TAG"
+val RELEASE_URL = "$GITHUB_URL/releases/tag/$RELEASE_TAG"

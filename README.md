@@ -63,7 +63,7 @@ The licenses of all libraries are listed in the app under More → About → Ope
 ## Disclaimer
 
 The developers of this application do not have any affiliation with the content providers available, and this application
-hosts zero content.
+hosts zero content. See the [privacy policy](./PRIVACY.md) for what the app connects to.
 
 ## License
 
