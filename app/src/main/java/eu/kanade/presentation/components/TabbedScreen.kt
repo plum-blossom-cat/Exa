@@ -1,5 +1,6 @@
 package eu.kanade.presentation.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -9,11 +10,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -60,6 +63,7 @@ fun TabbedScreen(
     ) { contentPadding ->
         val layoutDirection = LocalLayoutDirection.current
         val backdrop = rememberLayerBackdrop()
+        val colorScheme = MaterialTheme.colorScheme
         Box(
             modifier = Modifier.padding(
                 start = contentPadding.calculateStartPadding(layoutDirection),
@@ -69,7 +73,8 @@ fun TabbedScreen(
             HorizontalPager(
                 modifier = Modifier
                     .fillMaxSize()
-                    .layerBackdrop(backdrop),
+                    .layerBackdrop(backdrop)
+                    .background(colorScheme.background),
                 state = state,
                 verticalAlignment = Alignment.Top,
             ) { page ->
@@ -82,27 +87,28 @@ fun TabbedScreen(
                 )
             }
 
-            val colorScheme = MaterialTheme.colorScheme
             LiquidBottomTabs(
                 selectedTabIndex = { state.targetPage },
                 onTabSelected = { scope.launch { state.animateScrollToPage(it) } },
                 backdrop = backdrop,
                 tabsCount = tabs.size,
                 containerColor = GlassDefaults.color.copy(alpha = LocalGlassStyle.current.surfaceOpacity),
-                accentColor = colorScheme.primary,
                 indicatorColor = colorScheme.onSurface.copy(alpha = 0.1f),
                 height = TabRowHeight,
                 modifier = Modifier
                     .padding(top = contentPadding.calculateTopPadding())
                     .padding(horizontal = 16.dp),
-            ) {
+            ) { highlighted ->
+                val contentColor = if (highlighted) colorScheme.primary else colorScheme.onSurface
                 tabs.forEachIndexed { index, tab ->
                     LiquidBottomTab(
                         selected = state.targetPage == index,
                         onClick = { scope.launch { state.animateScrollToPage(index) } },
                     ) {
-                        ProvideTextStyle(MaterialTheme.typography.labelLarge) {
-                            TabText(text = stringResource(tab.titleRes), badgeCount = tab.badgeNumber)
+                        CompositionLocalProvider(LocalContentColor provides contentColor) {
+                            ProvideTextStyle(MaterialTheme.typography.labelLarge) {
+                                TabText(text = stringResource(tab.titleRes), badgeCount = tab.badgeNumber)
+                            }
                         }
                     }
                 }

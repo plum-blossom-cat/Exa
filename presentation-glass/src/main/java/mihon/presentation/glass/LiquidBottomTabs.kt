@@ -24,6 +24,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.neverEqualPolicy
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -34,9 +36,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -70,8 +72,8 @@ import kotlin.math.sign
  * A floating capsule of tabs made of liquid glass, refracting [backdrop] behind it. The selection
  * is a lens that can be dragged between tabs and swells while held.
  *
- * [content] is composed twice: once as the visible row and once, tinted with [accentColor], as
- * what the lens magnifies, so the selected tab reads in the accent colour only through the lens.
+ * [content] is composed twice: once as the visible row and once, told to be highlighted, as what the
+ * lens magnifies, so the selected tab reads in the highlight's colours only through the lens.
  */
 @Composable
 fun LiquidBottomTabs(
@@ -80,16 +82,16 @@ fun LiquidBottomTabs(
     backdrop: Backdrop,
     tabsCount: Int,
     containerColor: Color,
-    accentColor: Color,
     indicatorColor: Color,
     modifier: Modifier = Modifier,
     height: Dp = 64.dp,
-    content: @Composable RowScope.() -> Unit,
+    content: @Composable RowScope.(highlighted: Boolean) -> Unit,
 ) {
     val innerHeight = height * 0.875f
     val style = LocalGlassStyle.current
     val lensSize = height * 0.375f
     val tabsBackdrop = rememberLayerBackdrop()
+    val magnifiedTabDraws = remember { mutableStateOf(Unit, neverEqualPolicy()) }
     val currentOnTabSelected by rememberUpdatedState(onTabSelected)
 
     BoxWithConstraints(modifier, contentAlignment = Alignment.CenterStart) {
@@ -182,11 +184,13 @@ fun LiquidBottomTabs(
                 .fillMaxWidth()
                 .padding(4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            content = content,
-        )
+        ) {
+            content(false)
+        }
 
         CompositionLocalProvider(
             LocalLiquidBottomTabScale provides { lerp(1f, 1.2f, dampedDragAnimation.pressProgress) },
+            LocalOnLiquidBottomTabDrawn provides { magnifiedTabDraws.value = Unit },
         ) {
             Row(
                 Modifier
@@ -206,11 +210,11 @@ fun LiquidBottomTabs(
                     .then(interactiveHighlight.modifier)
                     .height(innerHeight)
                     .fillMaxWidth()
-                    .padding(horizontal = 4.dp)
-                    .graphicsLayer(colorFilter = ColorFilter.tint(accentColor)),
+                    .padding(horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                content = content,
-            )
+            ) {
+                content(true)
+            }
         }
 
         Box(
@@ -246,6 +250,8 @@ fun LiquidBottomTabs(
                         scaleY *= 1f - (velocity * 0.25f).fastCoerceIn(-0.2f, 0.2f)
                     },
                     onDrawSurface = {
+                        // Android keeps showing the old tab when only its content, which is drawn elsewhere, changes
+                        magnifiedTabDraws.value
                         val progress = dampedDragAnimation.pressProgress
                         drawRect(indicatorColor, alpha = 1f - progress)
                         drawRect(Color.Black.copy(alpha = 0.03f * progress))
@@ -258,6 +264,7 @@ fun LiquidBottomTabs(
 }
 
 private val LocalLiquidBottomTabScale = staticCompositionLocalOf { { 1f } }
+private val LocalOnLiquidBottomTabDrawn = staticCompositionLocalOf { {} }
 
 @Composable
 fun RowScope.LiquidBottomTab(
@@ -267,6 +274,7 @@ fun RowScope.LiquidBottomTab(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val scale = LocalLiquidBottomTabScale.current
+    val onDrawn = LocalOnLiquidBottomTabDrawn.current
     Column(
         modifier
             .clip(Capsule())
@@ -283,7 +291,8 @@ fun RowScope.LiquidBottomTab(
                 val value = scale()
                 scaleX = value
                 scaleY = value
-            },
+            }
+            .drawBehind { onDrawn() },
         verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
         content = content,

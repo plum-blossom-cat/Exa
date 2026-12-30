@@ -350,10 +350,10 @@ private fun GlassTabScaffold(
                         backdrop = backdrop,
                         tabsCount = TABS.size,
                         containerColor = GlassDefaults.color.copy(alpha = LocalGlassStyle.current.surfaceOpacity),
-                        accentColor = colorScheme.primary,
                         indicatorColor = colorScheme.onSurface.copy(alpha = 0.1f),
                         height = GlassTabBarHeight,
-                    ) {
+                    ) { highlighted ->
+                        val contentColor = if (highlighted) colorScheme.primary else colorScheme.onSurface
                         TABS.fastForEach { tab ->
                             val selected = tabNavigator.current == tab
                             val options = tab.options(selected)
@@ -372,11 +372,13 @@ private fun GlassTabScaffold(
                                     Icon(
                                         painter = options.icon,
                                         contentDescription = null,
+                                        tint = contentColor,
                                         modifier = Modifier.size(24.dp),
                                     )
                                 }
                                 Text(
                                     text = options.title,
+                                    color = contentColor,
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         fontSize = 10.sp,
                                         fontWeight = FontWeight.SemiBold,
