@@ -125,7 +125,7 @@ fun FilterChip(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val containerColor by animateColorAsState(
-        targetValue = if (selected) colorScheme.onSurface else colorScheme.onSurface.copy(alpha = 0.08f),
+        targetValue = if (selected) colorScheme.primary else colorScheme.onSurface.copy(alpha = 0.08f),
         label = "chipContainer",
     )
     Box(
@@ -139,7 +139,7 @@ fun FilterChip(
         contentAlignment = Alignment.Center,
     ) {
         CompositionLocalProvider(
-            LocalContentColor provides if (selected) colorScheme.surface else colorScheme.onSurface,
+            LocalContentColor provides if (selected) colorScheme.onPrimary else colorScheme.onSurface,
         ) {
             ProvideTextStyle(MaterialTheme.typography.labelLarge, label)
         }

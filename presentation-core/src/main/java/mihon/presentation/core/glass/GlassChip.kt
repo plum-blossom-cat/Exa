@@ -41,7 +41,7 @@ fun GlassChip(
             .height(GlassChipHeight)
             .then(
                 if (selected) {
-                    Modifier.background(colorScheme.secondaryContainer, Capsule())
+                    Modifier.background(colorScheme.primary, Capsule())
                 } else {
                     Modifier.glassSurface(shape = Capsule(), color = GlassDefaults.color)
                 },
@@ -53,7 +53,7 @@ fun GlassChip(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CompositionLocalProvider(
-            LocalContentColor provides if (selected) colorScheme.onSecondaryContainer else colorScheme.onSurface,
+            LocalContentColor provides if (selected) colorScheme.onPrimary else colorScheme.onSurface,
         ) {
             ProvideTextStyle(MaterialTheme.typography.labelLarge) {
                 content()

@@ -25,7 +25,7 @@ fun SmallExtendedFloatingActionButton(
         modifier = modifier,
         expanded = expanded,
         shape = Capsule(),
-        containerColor = MaterialTheme.colorScheme.onSurface,
-        contentColor = MaterialTheme.colorScheme.surface,
+        containerColor = MaterialTheme.colorScheme.primary,
+        contentColor = MaterialTheme.colorScheme.onPrimary,
     )
 }

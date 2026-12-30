@@ -126,7 +126,7 @@ fun DialogButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val containerColor = if (prominent) colorScheme.onSurface else colorScheme.onSurface.copy(alpha = 0.08f)
+    val containerColor = if (prominent) colorScheme.primary else colorScheme.onSurface.copy(alpha = 0.08f)
     Row(
         modifier = modifier
             .alpha(if (enabled) 1f else DISABLED_ALPHA)
@@ -139,7 +139,7 @@ fun DialogButton(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         CompositionLocalProvider(
-            LocalContentColor provides if (prominent) colorScheme.surface else colorScheme.onSurface,
+            LocalContentColor provides if (prominent) colorScheme.onPrimary else colorScheme.onSurface,
         ) {
             ProvideTextStyle(MaterialTheme.typography.labelLarge) { content() }
         }

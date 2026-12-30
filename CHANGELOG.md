@@ -62,6 +62,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Show covers in the download queue
 - Show the share of read chapters in statistics
 - Use the Inter typeface across the app
+- Use the theme's accent color for the main button, selected options and active filters
 
 ### Improved
 - Download the page being read first in online chapters ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))

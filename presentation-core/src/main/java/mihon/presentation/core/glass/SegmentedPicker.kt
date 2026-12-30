@@ -68,7 +68,7 @@ fun SegmentedPicker(
     role: Role = Role.Tab,
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val pillColor = colorScheme.onSurface
+    val pillColor = GlassDefaults.color
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -113,7 +113,7 @@ fun SegmentedPicker(
             ) {
                 Text(
                     text = option,
-                    color = if (selected) colorScheme.surface else colorScheme.onSurfaceVariant,
+                    color = if (selected) colorScheme.onSurface else colorScheme.onSurfaceVariant,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

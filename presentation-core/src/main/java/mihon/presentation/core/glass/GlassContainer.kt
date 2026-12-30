@@ -118,7 +118,7 @@ fun GlassIconButton(
     }
 }
 
-/** The one solid button of a screen, in the page's strongest contrast so it stands out among the glass. */
+/** The one solid button of a screen, in the accent colour so it stands out among the glass. */
 @Composable
 fun ProminentButton(
     onClick: () -> Unit,
@@ -137,13 +137,13 @@ fun ProminentButton(
                 role = Role.Button,
                 onClick = onClick,
             )
-            .background(colorScheme.onSurface)
+            .background(colorScheme.primary)
             .heightIn(min = 52.dp)
             .padding(horizontal = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CompositionLocalProvider(LocalContentColor provides colorScheme.surface) {
+        CompositionLocalProvider(LocalContentColor provides colorScheme.onPrimary) {
             content()
         }
     }
