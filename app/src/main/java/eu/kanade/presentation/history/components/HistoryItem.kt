@@ -56,7 +56,7 @@ fun HistoryItem(
         ) {
             Text(
                 text = history.title,
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 style = MaterialTheme.typography.bodyLarge,

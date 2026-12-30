@@ -61,6 +61,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Redesign lists across the app with larger covers and grouped cards
 - Show covers in the download queue
 - Show the share of read chapters in statistics
+- Use the Inter typeface across the app
 
 ### Improved
 - Download the page being read first in online chapters ([@wwww-wwww](https://github.com/wwww-wwww), [@AntsyLich](https://github.com/AntsyLich))

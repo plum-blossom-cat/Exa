@@ -354,7 +354,7 @@ fun MangaListItem(
         Text(
             text = title,
             modifier = Modifier.weight(1f),
-            fontWeight = FontWeight.Medium,
+            fontWeight = FontWeight.SemiBold,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.bodyLarge,

@@ -345,7 +345,7 @@ private fun ExtensionItemContent(
             text = extension.name,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            fontWeight = FontWeight.Medium,
+            fontWeight = FontWeight.SemiBold,
             style = MaterialTheme.typography.bodyLarge,
         )
 

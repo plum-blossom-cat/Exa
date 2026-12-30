@@ -62,7 +62,7 @@ fun ReorderableCollectionItemScope.CategoryListItem(
             Text(
                 text = category.name,
                 modifier = Modifier.weight(1f),
-                fontWeight = FontWeight.Medium,
+                fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.bodyLarge,
             )
             TonalIconButton(onClick = onRename) {

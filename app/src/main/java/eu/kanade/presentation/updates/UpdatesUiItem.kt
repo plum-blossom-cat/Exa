@@ -181,7 +181,7 @@ private fun UpdatesUiItem(
                 text = update.mangaTitle,
                 maxLines = 1,
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = if (update.read) FontWeight.Normal else FontWeight.Medium,
+                fontWeight = if (update.read) FontWeight.Normal else FontWeight.SemiBold,
                 color = LocalContentColor.current.copy(alpha = textAlpha),
                 overflow = TextOverflow.Ellipsis,
             )

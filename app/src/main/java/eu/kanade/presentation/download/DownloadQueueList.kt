@@ -343,7 +343,7 @@ private fun ReorderableCollectionItemScope.DownloadQueueItem(
                     Text(
                         text = download.manga.title,
                         modifier = Modifier.weight(1f),
-                        fontWeight = FontWeight.Medium,
+                        fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodyLarge,

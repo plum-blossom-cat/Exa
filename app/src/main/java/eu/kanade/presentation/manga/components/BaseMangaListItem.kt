@@ -42,7 +42,7 @@ private val defaultContent: @Composable RowScope.(Manga) -> Unit = {
     Box(modifier = Modifier.weight(1f)) {
         Text(
             text = it.title,
-            fontWeight = FontWeight.Medium,
+            fontWeight = FontWeight.SemiBold,
             overflow = TextOverflow.Ellipsis,
             maxLines = 2,
             style = MaterialTheme.typography.bodyLarge,

@@ -149,7 +149,7 @@ fun MangaChapterListItem(
                         text = title,
                         modifier = Modifier.weight(1f, fill = false),
                         color = LocalContentColor.current.copy(alpha = if (read) DISABLED_ALPHA else 1f),
-                        fontWeight = if (read) FontWeight.Normal else FontWeight.Medium,
+                        fontWeight = if (read) FontWeight.Normal else FontWeight.SemiBold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodyLarge,
@@ -259,7 +259,7 @@ private fun ChapterNumberTile(
                 } else {
                     LocalContentColor.current.copy(alpha = if (read) DISABLED_ALPHA else 1f)
                 },
-                fontWeight = if (read) FontWeight.Medium else FontWeight.Bold,
+                fontWeight = if (read) FontWeight.Normal else FontWeight.Bold,
                 maxLines = 1,
                 softWrap = false,
                 style = MaterialTheme.typography.labelLarge,
