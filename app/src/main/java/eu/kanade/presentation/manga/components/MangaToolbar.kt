@@ -44,6 +44,7 @@ fun MangaToolbar(
     titleAlphaProvider: () -> Float,
     backgroundAlphaProvider: () -> Float,
     modifier: Modifier = Modifier,
+    isBackdropDark: Boolean? = null,
 ) {
     val isActionMode = actionModeCounter > 0
     AppBar(
@@ -56,6 +57,7 @@ fun MangaToolbar(
         },
         modifier = modifier,
         edgeFadeAlpha = { if (isActionMode) 1f else backgroundAlphaProvider() },
+        isBackdropDark = isBackdropDark.takeUnless { isActionMode },
         navigateUp = navigateUp,
         actions = {
             var downloadExpanded by remember { mutableStateOf(false) }

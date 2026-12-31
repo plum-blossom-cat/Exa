@@ -38,9 +38,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
 import androidx.compose.ui.util.fastMap
+import com.kyant.backdrop.backdrops.LayerBackdrop
 import eu.kanade.presentation.components.relativeDateText
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.ChapterHeader
@@ -61,6 +63,9 @@ import eu.kanade.tachiyomi.ui.manga.MangaViewModel
 import eu.kanade.tachiyomi.util.system.copyToClipboard
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.roundedfilled.PlayArrow
+import mihon.presentation.core.glass.AdaptiveStatusBarIcons
+import mihon.presentation.core.glass.rememberBackdropTones
+import mihon.presentation.glass.LocalGlassBackdrop
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.domain.manga.model.Manga
@@ -282,15 +287,25 @@ private fun MangaScreenSmallImpl(
             val isFirstItemVisible by remember {
                 derivedStateOf { chapterListState.firstVisibleItemIndex == 0 }
             }
-            val isFirstItemScrolled by remember {
-                derivedStateOf { chapterListState.firstVisibleItemScrollOffset > 0 }
+            val coverScroll = with(LocalDensity.current) { CoverScrollBeforeFade.roundToPx() }
+            val isCoverScrolledAway by remember(coverScroll) {
+                derivedStateOf {
+                    chapterListState.firstVisibleItemIndex > 0 ||
+                        chapterListState.firstVisibleItemScrollOffset > coverScroll
+                }
             }
+            val tones = rememberBackdropTones(
+                backdrop = LocalGlassBackdrop.current as? LayerBackdrop,
+                active = !isCoverScrolledAway,
+            )
+            val isCoverDark = tones.isTopDark.takeUnless { isCoverScrolledAway || isAnySelected }
+            AdaptiveStatusBarIcons(isCoverDark)
             val titleAlpha by animateFloatAsState(
                 if (!isFirstItemVisible) 1f else 0f,
                 label = "Top Bar Title",
             )
             val backgroundAlpha by animateFloatAsState(
-                if (!isFirstItemVisible || isFirstItemScrolled) 1f else 0f,
+                if (isCoverScrolledAway) 1f else 0f,
                 label = "Top Bar Background",
             )
             MangaToolbar(
@@ -310,6 +325,7 @@ private fun MangaScreenSmallImpl(
                 onInvertSelection = { onInvertSelection() },
                 titleAlphaProvider = { titleAlpha },
                 backgroundAlphaProvider = { backgroundAlpha },
+                isBackdropDark = isCoverDark,
             )
         },
         bottomBar = {
@@ -814,3 +830,6 @@ private fun onChapterItemClick(
         else -> onChapterClicked(chapterItem.chapter)
     }
 }
+
+// About where the title reaches the buttons at the top
+private val CoverScrollBeforeFade = 240.dp

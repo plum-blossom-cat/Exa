@@ -65,6 +65,7 @@ import mihon.icons.materialsymbols.automirroredrounded.ArrowBack
 import mihon.icons.materialsymbols.rounded.Close
 import mihon.icons.materialsymbols.rounded.MoreVert
 import mihon.icons.materialsymbols.rounded.Search
+import mihon.presentation.core.glass.AdaptiveGlassTheme
 import mihon.presentation.core.glass.GlassCapsule
 import mihon.presentation.core.glass.GlassControlHeight
 import mihon.presentation.core.glass.GlassDefaults
@@ -135,6 +136,8 @@ fun AppBar(
 
     modifier: Modifier = Modifier,
     edgeFadeAlpha: () -> Float = { 1f },
+    // Whether the buttons float over dark artwork, null to follow the theme
+    isBackdropDark: Boolean? = null,
     // Up button
     navigateUp: (() -> Unit)? = null,
     navigationIcon: ImageVector? = null,
@@ -155,23 +158,25 @@ fun AppBar(
         )
         TopAppBar(
             navigationIcon = {
-                if (isActionMode) {
-                    GlassIconButton(
-                        onClick = onCancelActionMode,
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                    ) {
-                        Icon(
-                            imageVector = MaterialSymbols.Rounded.Close,
-                            contentDescription = stringResource(MR.strings.action_cancel),
-                        )
-                    }
-                } else {
-                    navigateUp?.let {
+                AdaptiveGlassTheme(isBackdropDark) {
+                    if (isActionMode) {
                         GlassIconButton(
-                            onClick = it,
+                            onClick = onCancelActionMode,
                             modifier = Modifier.padding(horizontal = 8.dp),
                         ) {
-                            UpIcon(navigationIcon = navigationIcon)
+                            Icon(
+                                imageVector = MaterialSymbols.Rounded.Close,
+                                contentDescription = stringResource(MR.strings.action_cancel),
+                            )
+                        }
+                    } else {
+                        navigateUp?.let {
+                            GlassIconButton(
+                                onClick = it,
+                                modifier = Modifier.padding(horizontal = 8.dp),
+                            ) {
+                                UpIcon(navigationIcon = navigationIcon)
+                            }
                         }
                     }
                 }
@@ -187,10 +192,12 @@ fun AppBar(
                 )
             },
             actions = {
-                GlassCapsule(
-                    modifier = Modifier.padding(horizontal = 8.dp),
-                    content = actions,
-                )
+                AdaptiveGlassTheme(isBackdropDark) {
+                    GlassCapsule(
+                        modifier = Modifier.padding(horizontal = 8.dp),
+                        content = actions,
+                    )
+                }
             },
             colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = Color.Transparent,

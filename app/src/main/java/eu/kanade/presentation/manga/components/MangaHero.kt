@@ -1,5 +1,6 @@
 package eu.kanade.presentation.manga.components
 
+import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,8 +23,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -33,9 +37,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import androidx.core.graphics.scale
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import coil3.request.transformations
+import coil3.size.Size
+import coil3.transform.Transformation
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import com.kyant.shapes.Capsule
@@ -56,6 +64,7 @@ import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.i18n.stringResource
 import tachiyomi.presentation.core.util.clickableNoIndication
+import kotlin.math.roundToInt
 import kotlin.time.Instant
 
 /**
@@ -97,30 +106,42 @@ fun MangaHero(
                 .layerBackdrop(backdrop)
                 .background(background),
         ) {
+            val cover = ImageRequest.Builder(LocalContext.current)
+                .data(manga)
+                .crossfade(true)
+                .build()
+            // The artwork carries on, out of focus, below the cover, which gives the glass there something to bend
             AsyncImage(
-                model = ImageRequest.Builder(LocalContext.current)
-                    .data(manga)
-                    .crossfade(true)
+                model = cover.newBuilder()
+                    .transformations(SoftFocusTransformation)
                     .build(),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .matchParentSize()
+                    .drawWithContent {
+                        drawContent()
+                        drawRect(
+                            Brush.verticalGradient(
+                                0f to background.copy(alpha = 0.6f),
+                                0.75f to background.copy(alpha = 0.72f),
+                                1f to background,
+                            ),
+                        )
+                    },
+            )
+            AsyncImage(
+                model = cover,
                 contentDescription = stringResource(MR.strings.manga_cover),
                 contentScale = ContentScale.Crop,
                 alignment = Alignment.TopCenter,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(coverHeight)
+                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                     .drawWithContent {
                         drawContent()
-                        drawRect(
-                            Brush.verticalGradient(
-                                // Keeps the status bar legible on any cover
-                                0f to background.copy(alpha = 0.7f),
-                                0.08f to background.copy(alpha = 0.5f),
-                                0.22f to Color.Transparent,
-                                0.5f to Color.Transparent,
-                                0.8f to background.copy(alpha = 0.8f),
-                                1f to background,
-                            ),
-                        )
+                        drawRect(CoverFade, blendMode = BlendMode.DstIn)
                     }
                     .clickableNoIndication(onClick = onCoverClick),
             )
@@ -286,3 +307,21 @@ private fun HeroChip(
 
 private val TitleOverlap = 104.dp
 private val SideButtonSize = 52.dp
+
+private val CoverFade = Brush.verticalGradient(
+    0.45f to Color.Black,
+    0.78f to Color.Transparent,
+)
+
+/** Blurs once, on loading, what would cost the GPU a blur of the whole header in every frame. */
+private object SoftFocusTransformation : Transformation() {
+    override val cacheKey = "soft_focus"
+
+    override suspend fun transform(input: Bitmap, size: Size): Bitmap {
+        val aspectRatio = input.height.toFloat() / input.width
+        // Smoothed again at each step up, as a single one would show the few pixels left as squares
+        return intArrayOf(12, 24, 48, 96, 192).fold(input) { bitmap, width ->
+            bitmap.scale(width, (width * aspectRatio).roundToInt().coerceAtLeast(1))
+        }
+    }
+}
