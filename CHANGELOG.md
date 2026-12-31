@@ -11,6 +11,8 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - `Other` - for technical stuff.
 
 ## [Unreleased]
+
+## [v0.0.2] - 2026-12-31
 ### Changed
 - Glass is clearer and bends what lies behind it along its edges
 - Glass buttons glow and swell under your finger
@@ -932,7 +934,8 @@ Same as v0.19.6
 - Branding to Mihon ([@AntsyLich](https://github.com/AntsyLich))
 - Minimum supported Android version to 8 ([@AntsyLich](https://github.com/AntsyLich)) ([`dfb3091`](https://github.com/mihonapp/mihon/commit/dfb3091e380dda3e9bfb64bf5c9a685cf3a03d0e))
 
-[unreleased]: https://github.com/plum-blossom-cat/Exa/compare/v0.0.1...main
+[unreleased]: https://github.com/plum-blossom-cat/Exa/compare/v0.0.2...main
+[v0.0.2]: https://github.com/plum-blossom-cat/Exa/compare/v0.0.1...v0.0.2
 [v0.0.1]: https://github.com/plum-blossom-cat/Exa/releases/tag/v0.0.1
 [v0.21.3]: https://github.com/mihonapp/mihon/compare/v0.21.2...v0.21.3
 [v0.21.2]: https://github.com/mihonapp/mihon/compare/v0.21.1...v0.21.2
