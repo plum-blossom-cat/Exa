@@ -1,6 +1,7 @@
 package mihon.presentation.core.glass
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -16,9 +17,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.layout
@@ -28,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.kyant.backdrop.Backdrop
 import com.kyant.shapes.Capsule
 import mihon.presentation.core.util.pressScale
+import mihon.presentation.glass.InteractiveHighlight
 import mihon.presentation.glass.LocalGlassBackdrop
 import mihon.presentation.glass.glassSurface
 
@@ -71,6 +75,7 @@ fun GlassCapsule(
                 }
             }
             .glassSurface(shape = Capsule(), color = color, backdrop = backdrop)
+            .touchGlow()
             .heightIn(min = minHeight),
         horizontalArrangement = horizontalArrangement,
         verticalAlignment = Alignment.CenterVertically,
@@ -81,7 +86,7 @@ fun GlassCapsule(
     }
 }
 
-/** Round glass button which sinks while pressed. */
+/** Round glass button which swells toward the finger while pressed. */
 @Composable
 fun GlassIconButton(
     onClick: () -> Unit,
@@ -97,10 +102,11 @@ fun GlassIconButton(
     val interactionSource = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
-            .pressScale(interactionSource, pressedScale = 0.9f)
+            .pressScale(interactionSource, pressedScale = 1.1f)
             .size(size)
             .glassSurface(shape = Capsule(), color = color, backdrop = backdrop)
             .clip(Capsule())
+            .then(if (enabled) Modifier.touchGlow() else Modifier)
             .combinedClickable(
                 interactionSource = interactionSource,
                 indication = null,
@@ -138,6 +144,7 @@ fun ProminentButton(
                 onClick = onClick,
             )
             .background(colorScheme.primary)
+            .border(1.dp, ProminentRim, Capsule())
             .heightIn(min = 52.dp)
             .padding(horizontal = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -148,3 +155,17 @@ fun ProminentButton(
         }
     }
 }
+
+/** Light that follows the finger across a pressed piece of glass. */
+@Composable
+private fun Modifier.touchGlow(): Modifier {
+    val scope = rememberCoroutineScope()
+    val highlight = remember(scope) { InteractiveHighlight(scope) }
+    return this then highlight.modifier then highlight.gestureModifier
+}
+
+private val ProminentRim = Brush.verticalGradient(
+    0f to Color.White.copy(alpha = 0.4f),
+    0.5f to Color.White.copy(alpha = 0.05f),
+    1f to Color.White.copy(alpha = 0.15f),
+)
