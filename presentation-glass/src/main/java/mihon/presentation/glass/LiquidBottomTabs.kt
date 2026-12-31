@@ -89,7 +89,7 @@ fun LiquidBottomTabs(
 ) {
     val innerHeight = height * 0.875f
     val style = LocalGlassStyle.current
-    val lensSize = height * 0.375f
+    val lensSize = height * 0.25f
     val tabsBackdrop = rememberLayerBackdrop()
     val magnifiedTabDraws = remember { mutableStateOf(Unit, neverEqualPolicy()) }
     val currentOnTabSelected by rememberUpdatedState(onTabSelected)
@@ -171,13 +171,13 @@ fun LiquidBottomTabs(
                 .drawBackdrop(
                     backdrop = backdrop,
                     shape = { Capsule() },
-                    effects = { glassEffects(style, lensSize) },
+                    effects = { glassEffects(style, lensSize, containerColor) },
                     layerBlock = {
                         val scale = lerp(1f, 1f + 16.dp.toPx() / size.width, dampedDragAnimation.pressProgress)
                         scaleX = scale
                         scaleY = scale
                     },
-                    onDrawSurface = { drawRect(containerColor) },
+                    onDrawSurface = { drawGlassTint(style, containerColor) },
                 )
                 .then(interactiveHighlight.modifier)
                 .height(height)
@@ -202,10 +202,10 @@ fun LiquidBottomTabs(
                         backdrop = backdrop,
                         shape = { Capsule() },
                         effects = {
-                            glassEffects(style, lensSize * dampedDragAnimation.pressProgress)
+                            glassEffects(style, lensSize * dampedDragAnimation.pressProgress, containerColor)
                         },
                         highlight = { Highlight.Default.copy(alpha = dampedDragAnimation.pressProgress) },
-                        onDrawSurface = { drawRect(containerColor) },
+                        onDrawSurface = { drawGlassTint(style, containerColor) },
                     )
                     .then(interactiveHighlight.modifier)
                     .height(innerHeight)

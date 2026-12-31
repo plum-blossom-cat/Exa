@@ -11,6 +11,8 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - `Other` - for technical stuff.
 
 ## [Unreleased]
+### Changed
+- Glass is clearer and bends what lies behind it along its edges
 
 ## [v0.0.1] - 2026-12-31
 The first release of Exa, with everything in Mihon v0.21.3 and the changes made to Mihon since.

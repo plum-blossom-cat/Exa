@@ -43,7 +43,7 @@ fun Modifier.glassSurface(
 ): Modifier {
     val style = LocalGlassStyle.current
     val dark = color.luminance() < 0.5f
-    val rim = Color.White.copy(alpha = if (dark) 0.35f else 0.9f)
+    val rim = Color.White.copy(alpha = if (dark) 0.35f else 0.75f)
     if (backdrop == null || !style.isTranslucent) {
         return this
             .clip(shape)
@@ -54,10 +54,10 @@ fun Modifier.glassSurface(
     return drawBackdrop(
         backdrop = backdrop,
         shape = { shape },
-        effects = { glassEffects(style, lensSize) },
-        highlight = { Highlight(style = HighlightStyle.Default(color = rim)) },
+        effects = { glassEffects(style, lensSize, surface) },
+        highlight = { Highlight(width = 0.75.dp, style = HighlightStyle.Default(color = rim)) },
         shadow = { GlassShadow },
-        onDrawSurface = { drawRect(surface) },
+        onDrawSurface = { drawGlassTint(style, surface) },
     )
 }
 

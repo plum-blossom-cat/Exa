@@ -24,7 +24,7 @@ package com.kyant.backdrop.internal
 import org.intellij.lang.annotations.Language
 
 @Language("AGSL")
-private const val RoundedRectSDF = """
+internal const val RoundedRectSDF = """
 float radiusAt(float2 coord, float4 radii) {
     if (coord.x >= 0.0) {
         if (coord.y <= 0.0) return radii.y;

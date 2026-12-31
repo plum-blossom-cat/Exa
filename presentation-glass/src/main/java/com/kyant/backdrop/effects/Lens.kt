@@ -62,7 +62,7 @@ fun BackdropEffectScope.lens(
     effect(effect)
 }
 
-private val BackdropEffectScope.cornerRadii: FloatArray?
+internal val BackdropEffectScope.cornerRadii: FloatArray?
     get() = when (val shape = shape) {
         is RoundedRectangularShape -> {
             val corners = shape.corners(size, layoutDirection, this)
