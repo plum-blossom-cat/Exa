@@ -15,6 +15,7 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Glass is clearer and bends what lies behind it along its edges
 - Glass buttons glow and swell under your finger
 - The bars, buttons and page slider in the reader are glass that shows the page behind them, and turn light or dark to suit it
+- The page number in the reader sits on a small dark label
 
 ## [v0.0.1] - 2026-12-31
 The first release of Exa, with everything in Mihon v0.21.3 and the changes made to Mihon since.
