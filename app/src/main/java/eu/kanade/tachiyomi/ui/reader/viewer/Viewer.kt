@@ -30,6 +30,11 @@ interface Viewer {
     fun Content(modifier: Modifier)
 
     /**
+     * Whether glass over this viewer can show its pages, which takes pages drawn into the app's own window.
+     */
+    val isVisibleThroughGlass: Boolean get() = true
+
+    /**
      * Destroys this viewer. Called when leaving the reader or swapping viewers.
      */
     fun destroy() {}

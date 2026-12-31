@@ -93,6 +93,9 @@ open class WebGpuViewer(
 
     open val isContinuous: Boolean = false
 
+    // Pages are drawn into a surface of their own, behind the window
+    override val isVisibleThroughGlass = false
+
     /** Resolved once: render() asks per frame, and createReaderThemeContext builds a Resources. */
     @Volatile
     private var cachedBackgroundColor: Int? = null

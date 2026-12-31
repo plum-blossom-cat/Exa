@@ -1,20 +1,17 @@
 package eu.kanade.presentation.reader.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonColors
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
@@ -30,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -44,7 +40,9 @@ import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.SkipNext
 import mihon.icons.materialsymbols.rounded.SkipPrevious
-import mihon.presentation.core.glass.GlassDefaults
+import mihon.presentation.core.glass.GlassCapsule
+import mihon.presentation.core.glass.GlassColumn
+import mihon.presentation.core.glass.GlassIconButton
 import mihon.presentation.core.util.isTabletUi
 import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.SliderThumb
@@ -101,13 +99,7 @@ fun ChapterNavigator(
     }
 
     val isTabletUi = isTabletUi()
-    val mainAxisPadding = if (isTabletUi) 24.dp else 8.dp
-
-    val backgroundColor = GlassDefaults.color.copy(alpha = 0.95f)
-    val buttonColor = IconButtonDefaults.filledIconButtonColors(
-        containerColor = backgroundColor,
-        disabledContainerColor = backgroundColor,
-    )
+    val mainAxisPadding = if (isTabletUi) 24.dp else 12.dp
 
     val onPageChange: (Int) -> Unit = { onPageIndexChange(it - 1) }
 
@@ -125,8 +117,6 @@ fun ChapterNavigator(
             onPageChangeFinished = onPageIndexChangeFinished,
             interactionSource = interactionSource,
             mainAxisPadding = mainAxisPadding,
-            backgroundColor = backgroundColor,
-            buttonColor = buttonColor,
             modifier = modifier,
         )
     } else {
@@ -142,8 +132,6 @@ fun ChapterNavigator(
             onPageChangeFinished = onPageIndexChangeFinished,
             interactionSource = interactionSource,
             mainAxisPadding = mainAxisPadding,
-            backgroundColor = backgroundColor,
-            buttonColor = buttonColor,
             modifier = modifier,
         )
     }
@@ -163,8 +151,6 @@ fun HorizontalChapterNavigator(
     onPageChangeFinished: () -> Unit,
     interactionSource: MutableInteractionSource,
     mainAxisPadding: Dp,
-    backgroundColor: Color,
-    buttonColor: IconButtonColors,
     modifier: Modifier = Modifier,
 ) {
     val layoutDirection = if (isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
@@ -175,12 +161,12 @@ fun HorizontalChapterNavigator(
             modifier = modifier
                 .fillMaxWidth()
                 .padding(horizontal = mainAxisPadding),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            FilledIconButton(
+            GlassIconButton(
                 enabled = if (isRtl) enabledNext else enabledPrevious,
                 onClick = if (isRtl) onNextChapter else onPreviousChapter,
-                colors = buttonColor,
             ) {
                 Icon(
                     imageVector = MaterialSymbols.Rounded.SkipPrevious,
@@ -192,15 +178,11 @@ fun HorizontalChapterNavigator(
 
             if (state != null) {
                 CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
-                    Row(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(24.dp))
-                            .background(backgroundColor)
-                            .padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(contentAlignment = Alignment.CenterEnd) {
+                    GlassCapsule(modifier = Modifier.weight(1f)) {
+                        Box(
+                            modifier = Modifier.padding(start = 18.dp),
+                            contentAlignment = Alignment.CenterEnd,
+                        ) {
                             Text(text = currentPage.toString())
                             // Taking up full length so the slider doesn't shift when 'currentPage' length changes
                             Text(text = totalPages.toString(), color = Color.Transparent)
@@ -218,17 +200,19 @@ fun HorizontalChapterNavigator(
                             track = { SliderTrack(sliderState = it) },
                         )
 
-                        Text(text = totalPages.toString())
+                        Text(
+                            text = totalPages.toString(),
+                            modifier = Modifier.padding(end = 18.dp),
+                        )
                     }
                 }
             } else {
                 Spacer(Modifier.weight(1f))
             }
 
-            FilledIconButton(
+            GlassIconButton(
                 enabled = if (isRtl) enabledPrevious else enabledNext,
                 onClick = if (isRtl) onPreviousChapter else onNextChapter,
-                colors = buttonColor,
             ) {
                 Icon(
                     imageVector = MaterialSymbols.Rounded.SkipNext,
@@ -254,20 +238,18 @@ fun VerticalChapterNavigator(
     onPageChangeFinished: () -> Unit,
     interactionSource: MutableInteractionSource,
     mainAxisPadding: Dp,
-    backgroundColor: Color,
-    buttonColor: IconButtonColors,
     modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier
             .fillMaxHeight()
             .padding(vertical = mainAxisPadding),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        FilledIconButton(
+        GlassIconButton(
             enabled = enabledPrevious,
             onClick = onPreviousChapter,
-            colors = buttonColor,
         ) {
             Icon(
                 imageVector = MaterialSymbols.Rounded.SkipPrevious,
@@ -277,13 +259,9 @@ fun VerticalChapterNavigator(
         }
 
         if (state != null) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(backgroundColor)
-                    .padding(vertical = 16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
+            GlassColumn(
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(vertical = 18.dp),
             ) {
                 Text(text = currentPage.toString())
 
@@ -303,10 +281,9 @@ fun VerticalChapterNavigator(
             Spacer(Modifier.weight(1f))
         }
 
-        FilledIconButton(
+        GlassIconButton(
             enabled = enabledNext,
             onClick = onNextChapter,
-            colors = buttonColor,
         ) {
             Icon(
                 imageVector = MaterialSymbols.Rounded.SkipNext,

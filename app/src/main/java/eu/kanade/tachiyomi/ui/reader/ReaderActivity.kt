@@ -49,6 +49,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -68,6 +69,8 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import dev.zacsweers.metro.Inject
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.presentation.reader.DisplayRefreshHost
@@ -125,6 +128,7 @@ import kotlinx.coroutines.launch
 import logcat.LogPriority
 import mihon.app.di.AppGraph
 import mihon.core.metro.metroGraph
+import mihon.presentation.glass.LocalGlassBackdrop
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.i18n.pluralStringResource
 import tachiyomi.core.common.i18n.stringResource
@@ -252,6 +256,14 @@ class ReaderActivity : BaseActivity() {
             val keyScope = key(keyViewer) { rememberCoroutineScope() }
             val keyEasing = remember(keyViewer) { keyViewer?.let(::ViewerEasing) }
 
+            val recordPages = remember<ContentDrawScope.() -> Unit>(backgroundColor) {
+                {
+                    drawRect(backgroundColor)
+                    drawContent()
+                }
+            }
+            val backdrop = rememberLayerBackdrop(onDraw = recordPages)
+
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -275,7 +287,19 @@ class ReaderActivity : BaseActivity() {
                     }
                     .then(if (general.keepScreenOn || isAutoScrolling) Modifier.keepScreenOn() else Modifier),
             ) {
-                ReaderViewer()
+                Box(modifier = Modifier.layerBackdrop(backdrop)) {
+                    ReaderViewer()
+
+                    if (!isLoadingViewer) {
+                        ReaderContentOverlay(
+                            brightness = brightness,
+                            color = colorOverlay.takeIf { colorOverlayEnabled },
+                            colorBlendMode = colorOverlayBlendMode,
+                        )
+
+                        ReaderNavigationOverlay(state = navigationOverlayState)
+                    }
+                }
 
                 if (isAutoScrolling) {
                     AutoScroll()
@@ -285,12 +309,6 @@ class ReaderActivity : BaseActivity() {
                     LoadingScreen()
                     return@Box
                 }
-
-                ReaderContentOverlay(
-                    brightness = brightness,
-                    color = colorOverlay.takeIf { colorOverlayEnabled },
-                    colorBlendMode = colorOverlayBlendMode,
-                )
 
                 if (!state.menuVisible && showPageNumber) {
                     ReaderPageIndicator(
@@ -306,9 +324,11 @@ class ReaderActivity : BaseActivity() {
                     DisplayRefreshHost(hostState = displayRefreshHost)
                 }
 
-                ReaderNavigationOverlay(state = navigationOverlayState)
-
-                AppBars(state = state)
+                CompositionLocalProvider(
+                    LocalGlassBackdrop provides backdrop.takeIf { keyViewer?.isVisibleThroughGlass == true },
+                ) {
+                    AppBars(state = state)
+                }
             }
 
             if (state.isLoadingAdjacentChapter) {
