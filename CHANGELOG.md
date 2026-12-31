@@ -11,6 +11,10 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - `Other` - for technical stuff.
 
 ## [Unreleased]
+
+## [v0.0.1] - 2026-12-31
+The first release of Exa, with everything in Mihon v0.21.3 and the changes made to Mihon since.
+
 ### Added
 - Add experimental high quality reader renderer (Settings → Advanced → Use high quality renderer) with better image scaling, page transition animations, dual page view and display cutout handling ([@wwww-wwww](https://github.com/wwww-wwww)) ([#3388](https://github.com/mihonapp/mihon/pull/3388))
   - Match background and transition page colors to the old reader ([@AntsyLich](https://github.com/AntsyLich)) ([#3765](https://github.com/mihonapp/mihon/pull/3765))
@@ -122,6 +126,8 @@ The format is a modified version of [Keep a Changelog](https://keepachangelog.co
 - Fix Shikimori login not completing properly ([@MajorTanya](https://github.com/MajorTanya)) ([#4429](https://github.com/mihonapp/mihon/pull/4429))
 - Fix sites opened in WebView seeing a phone when a source, or the default user agent setting, asks for a computer or a tablet ([@Starmania](https://github.com/Starmania))
 - Fix screen readers not announcing what floating buttons do
+
+The versions below are releases of Mihon.
 
 ## [v0.21.3] - 2026-10-26
 ### Added
@@ -920,7 +926,8 @@ Same as v0.19.6
 - Branding to Mihon ([@AntsyLich](https://github.com/AntsyLich))
 - Minimum supported Android version to 8 ([@AntsyLich](https://github.com/AntsyLich)) ([`dfb3091`](https://github.com/mihonapp/mihon/commit/dfb3091e380dda3e9bfb64bf5c9a685cf3a03d0e))
 
-[unreleased]: https://github.com/mihonapp/mihon/compare/v0.21.3...main
+[unreleased]: https://github.com/plum-blossom-cat/Exa/compare/v0.0.1...main
+[v0.0.1]: https://github.com/plum-blossom-cat/Exa/releases/tag/v0.0.1
 [v0.21.3]: https://github.com/mihonapp/mihon/compare/v0.21.2...v0.21.3
 [v0.21.2]: https://github.com/mihonapp/mihon/compare/v0.21.1...v0.21.2
 [v0.21.1]: https://github.com/mihonapp/mihon/compare/v0.21.0...v0.21.1
